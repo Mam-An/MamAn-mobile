@@ -80,12 +80,12 @@ const DEW_THANKS = [
 ];
 
 const THANK_YOU_POOL: Record<PlantResourceType, { title: string; messages: string[] }> = {
-  WATER:      { title: 'Cây cảm ơn bạn! 💧',              messages: WATER_THANKS },
-  SUNLIGHT:   { title: 'Cây tắm nắng rồi! ☀️',            messages: SUNLIGHT_THANKS },
+  WATER: { title: 'Cây cảm ơn bạn! 💧', messages: WATER_THANKS },
+  SUNLIGHT: { title: 'Cây tắm nắng rồi! ☀️', messages: SUNLIGHT_THANKS },
   FERTILIZER: { title: 'Cây được bổ sung dinh dưỡng! 🌿', messages: FERTILIZER_THANKS },
-  AIR:        { title: 'Cây thở dễ hơn rồi! 🌬️',         messages: AIR_THANKS },
-  LOVE:       { title: 'Cây nhận được tình yêu! 💚',       messages: LOVE_THANKS },
-  DEW:        { title: 'Sương mai tươi mát! ✨',            messages: DEW_THANKS },
+  AIR: { title: 'Cây thở dễ hơn rồi! 🌬️', messages: AIR_THANKS },
+  LOVE: { title: 'Cây nhận được tình yêu! 💚', messages: LOVE_THANKS },
+  DEW: { title: 'Sương mai tươi mát! ✨', messages: DEW_THANKS },
 };
 
 const pickThankYou = (resource: PlantResourceType): { title: string; message: string } => {
@@ -223,6 +223,14 @@ export const RewardModal: React.FC<RewardModalProps> = ({
       Animated.parallel([
         Animated.spring(cardScale, { toValue: 1, friction: 5, tension: 100, useNativeDriver: true }),
         Animated.timing(cardOpacity, { toValue: 1, duration: 200, useNativeDriver: true }),
+        // Trì hoãn hiện text 250ms để đợi mascot load xong
+        Animated.sequence([
+          Animated.delay(250),
+          Animated.parallel([
+            Animated.timing(textFade, { toValue: 1, duration: 400, useNativeDriver: true }),
+            Animated.timing(textSlide, { toValue: 0, duration: 400, useNativeDriver: true }),
+          ])
+        ])
       ]).start(() => {
         // Nhân vật nhảy vào
         Animated.parallel([
@@ -236,12 +244,6 @@ export const RewardModal: React.FC<RewardModalProps> = ({
             ]),
           ).start();
         });
-
-        // Text lời cảm ơn fade+slide lên
-        Animated.parallel([
-          Animated.timing(textFade, { toValue: 1, duration: 400, useNativeDriver: true }),
-          Animated.timing(textSlide, { toValue: 0, duration: 400, useNativeDriver: true }),
-        ]).start();
 
         // Vật phẩm bounce
         Animated.loop(

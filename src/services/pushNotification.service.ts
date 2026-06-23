@@ -8,7 +8,7 @@
  * Khi dùng Development Build thì hoạt động bình thường.
  */
 
-import { Platform } from 'react-native';
+import { Platform, Alert } from 'react-native';
 import Constants from 'expo-constants';
 import axiosClient from '../api/axiosClient';
 
@@ -87,32 +87,66 @@ export async function requestNotificationPermission(): Promise<boolean> {
   }
 }
 
-// ── BƯỚC 2: Lấy token + gửi lên server ───────────────────────────────────────
+// ── BƯỚC 2: Lấy FCM token + gửi lên server ─────────────────────────────────
 export async function syncPushTokenToServer(): Promise<void> {
-  if (isExpoGo) return;
+  if (isExpoGo) {
+    return;
+  }
 
   try {
     const N = await getNotifications();
-    if (!N) return;
-
-    const { status } = await N.getPermissionsAsync();
-    if (status !== 'granted') {
-      console.warn('[Push] Permission not granted, skip token sync.');
+    if (!N) {
+      Alert.alert("Lỗi Push", "expo-notifications module không khả dụng");
       return;
     }
 
-    const projectId =
-      Constants.expoConfig?.extra?.eas?.projectId ??
-      'cb8667d2-fd41-4a07-bfc4-f559a525306e';
+    const { status } = await N.getPermissionsAsync();
+    if (status !== 'granted') {
+      Alert.alert("Lỗi Quyền", "Bạn chưa cấp quyền thông báo cho ứng dụng.");
+      return;
+    }
 
-    const tokenData = await N.getExpoPushTokenAsync({ projectId });
-    const token = tokenData.data;
-    if (!token) return;
+    let token: string | null = null;
+    let errorMessage = "";
 
-    await axiosClient.patch('/users/push-token', { pushToken: token });
-    console.log('[Push] Token synced to server.');
+    // Thử lấy FCM token trực tiếp trước
+    try {
+      const deviceToken = await N.getDevicePushTokenAsync();
+      if (deviceToken?.data) {
+        token = typeof deviceToken.data === 'string'
+          ? deviceToken.data
+          : JSON.stringify(deviceToken.data);
+      }
+    } catch (fcmErr: any) {
+      errorMessage += `getDevicePushTokenAsync lỗi: ${fcmErr?.message}\n`;
+    }
+
+    // Fallback: dùng Expo push token nếu FCM không lấy được
+    if (!token) {
+      try {
+        const projectId =
+          Constants.expoConfig?.extra?.eas?.projectId ??
+          'cb8667d2-fd41-4a07-bfc4-f559a525306e';
+        const expoToken = await N.getExpoPushTokenAsync({ projectId });
+        token = expoToken.data;
+      } catch (expoErr: any) {
+        errorMessage += `getExpoPushTokenAsync lỗi: ${expoErr?.message}`;
+      }
+    }
+
+    if (!token) {
+      Alert.alert("Lỗi Token", `Không thể tạo token push:\n${errorMessage}`);
+      return;
+    }
+
+    await axiosClient.post('/notifications/register-token', { 
+      token,
+      platform: Platform.OS 
+    });
+    // Bật dòng này nếu muốn popup báo thành công trên màn hình luôn
+    Alert.alert("Thành công", `Đã lưu token FCM:\n${token.substring(0, 15)}...`);
   } catch (err: any) {
-    console.warn('[Push] syncPushTokenToServer failed:', err?.message);
+    Alert.alert("Lỗi Server", `Lỗi khi lưu push token lên server:\n${err?.message}`);
   }
 }
 

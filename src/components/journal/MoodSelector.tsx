@@ -19,6 +19,8 @@ export const MoodSelector: React.FC<MoodSelectorProps> = ({
   selectedMood,
   onSelect,
 }) => {
+  const [loadedIcons, setLoadedIcons] = React.useState<Record<string, boolean>>({});
+
   return (
     <View style={styles.grid}>
       {MOOD_OPTIONS.map((option) => {
@@ -49,6 +51,7 @@ export const MoodSelector: React.FC<MoodSelectorProps> = ({
                 !isSelected && styles.iconUnselected,
               ]}
               resizeMode="contain"
+              onLoad={() => setLoadedIcons(prev => ({ ...prev, [option.value]: true }))}
             />
             <Text
               style={[
@@ -57,6 +60,7 @@ export const MoodSelector: React.FC<MoodSelectorProps> = ({
                   color: option.color,
                   fontWeight: '700',
                 },
+                { opacity: loadedIcons[option.value] ? 1 : 0 }
               ]}
             >
               {option.label}

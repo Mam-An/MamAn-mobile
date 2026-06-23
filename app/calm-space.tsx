@@ -1,7 +1,7 @@
 import { AppText as Text } from '../src/components/common/AppText';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { View, ScrollView, TouchableOpacity, StyleSheet, StatusBar, Platform, Modal, Image } from 'react-native';
-import { RefreshCw } from 'lucide-react-native';
+import { RefreshCw, ChevronLeft } from 'lucide-react-native';
 
 const MASCOT_IMAGES = {
   thinking: require('../assets/thinking.png'),
@@ -20,6 +20,7 @@ import { FocusTimer } from '../src/components/focus/FocusTimer';
 import { FocusCompleteModal } from '../src/components/focus/FocusCompleteModal';
 import { ThemedScreen } from '../src/components/theme/ThemedScreen';
 import { useTimeTheme } from '../src/contexts/TimeThemeContext';
+import { getColorsByPeriod } from '../src/constants/timeThemes';
 import { calmSessionStore } from '../src/store/calmSessionStore';
 import { backgroundMusicControl } from '../src/utils/backgroundMusicControl';
 
@@ -31,11 +32,12 @@ export default function CalmSpace() {
   } = useFocusSession();
 
   const {
-    selectedTrack, volume, isPlaying,
-    selectTrack, togglePlayPause, stopAndClear, changeVolume,
+    selectedTrack, isPlaying,
+    selectTrack, togglePlayPause, stopAndClear,
   } = useCalmMusic();
 
-  const { colors, isNight } = useTimeTheme();
+  const isNight = true;
+  const colors = getColorsByPeriod('NIGHT');
 
   const { plant, addResource } = useVirtualPlant();
   const { selectedFlowerType, flowerTypes, selectZenPlant } = useZenPlant();
@@ -97,11 +99,19 @@ export default function CalmSpace() {
     // Khi quay lại từ music-select: kiểm tra session đã xác nhận chưa
     const session = calmSessionStore.get();
     if (session?.confirmed) {
-      const option = FOCUS_SESSION_OPTIONS.find(o => o.type === session.option.type) ?? session.option;
-      if (session.zenPlantId) selectZenPlantRef.current(session.zenPlantId);
-      selectTrackRef.current(session.selectedTrack);
-      startSessionRef.current(option, session.duration);
-      setActiveType(null);
+      if (session.isUpdateOnly) {
+        selectTrackRef.current(session.selectedTrack);
+        calmSessionStore.clear();
+      } else if (session.option) {
+        const option = FOCUS_SESSION_OPTIONS.find(o => o.type === session.option!.type) ?? session.option;
+        if (session.zenPlantId) selectZenPlantRef.current(session.zenPlantId);
+        selectTrackRef.current(session.selectedTrack);
+        startSessionRef.current(option, session.duration || 60);
+        setActiveType(null);
+        calmSessionStore.clear();
+      }
+    } else if (session?.isUpdateOnly) {
+      // Người dùng vào đổi nhạc nhưng bấm back không xác nhận -> xóa store
       calmSessionStore.clear();
     }
 
@@ -136,21 +146,15 @@ export default function CalmSpace() {
   const reward = actualReward();
   const nightIntensity = selectedOption?.type === 'STUDY' ? 'low' : 'normal';
 
-  // ── Volume slider ─────────────────────────────────────────────────────────
-  const [sliderWidth, setSliderWidth] = useState(1);
-  const handleSliderTouch = useCallback((x: number) => {
-    changeVolume(Math.max(0, Math.min(1, x / sliderWidth)));
-  }, [sliderWidth, changeVolume]);
-
   // ── Step 2: Timer screen ──────────────────────────────────────────────────
   if (isRunning) {
     return (
-      <ThemedScreen showNightEffects nightEffectIntensity={nightIntensity} avoidKeyboard={false}>
-        <StatusBar barStyle="dark-content" />
+      <ThemedScreen showNightEffects nightEffectIntensity={nightIntensity} avoidKeyboard={false} forceNightMode={true}>
+        <StatusBar barStyle="light-content" />
 
         <View style={styles.runHeader}>
-          <TouchableOpacity style={styles.backBtn} onPress={handleBackPress}>
-            <Text style={[styles.backIcon, { color: colors.text }]}>←</Text>
+          <TouchableOpacity style={[styles.backBtnCircle, { backgroundColor: colors.surfaceSoft }]} onPress={handleBackPress}>
+            <ChevronLeft size={22} color={colors.text} />
           </TouchableOpacity>
           <View style={styles.modeLabelContainer}>
             <View style={[styles.modeLabelPill, { backgroundColor: colors.surfaceSoft, borderColor: colors.border }]}>
@@ -169,47 +173,36 @@ export default function CalmSpace() {
             progress={progress}
             sessionType={selectedOption!.type}
             isPaused={status === 'PAUSED'}
+            colors={colors}
+            isNight={isNight}
           />
         </View>
 
         {/* Mini Music Bar */}
         {selectedTrack && (
-          <View style={styles.musicBar}>
+          <View style={[styles.musicBar, { backgroundColor: colors.surfaceSoft, borderColor: colors.border }]}>
             <TouchableOpacity style={styles.musicBarRow} onPress={togglePlayPause} activeOpacity={0.8}>
               <Text style={styles.musicBarIcon}>{isPlaying ? '🎵' : '⏸'}</Text>
               <View style={{ flex: 1 }}>
-                <Text style={styles.musicBarTitle} numberOfLines={1}>{selectedTrack.titleVi}</Text>
-                <Text style={styles.musicBarSub}>{selectedTrack.hasLyrics ? 'Có lời' : 'Không lời'} · {selectedTrack.category}</Text>
+                <Text style={[styles.musicBarTitle, { color: colors.text }]} numberOfLines={1}>{selectedTrack.titleVi}</Text>
+                <Text style={[styles.musicBarSub, { color: colors.textMuted }]}>{selectedTrack.hasLyrics ? 'Có lời' : 'Không lời'} · {selectedTrack.category}</Text>
               </View>
-              <TouchableOpacity onPress={() => router.push('/music-select' as any)} style={styles.changeMusicBtn}>
-                <RefreshCw size={18} color={COLORS.green.dark} />
+              <TouchableOpacity onPress={() => {
+                calmSessionStore.setUpdateOnly(selectedTrack);
+                router.push('/music-select' as any);
+              }} style={[styles.changeMusicBtn, { backgroundColor: colors.surface }]}>
+                <RefreshCw size={18} color={colors.textMuted} />
               </TouchableOpacity>
             </TouchableOpacity>
-
-            {/* Volume slider */}
-            <View style={styles.volumeRow}>
-              <Text style={styles.volumeIcon}>{volume === 0 ? '🔇' : volume < 0.5 ? '🔉' : '🔊'}</Text>
-              <View
-                style={styles.sliderTrack}
-                onLayout={(e) => setSliderWidth(e.nativeEvent.layout.width)}
-                onStartShouldSetResponder={() => true}
-                onResponderGrant={(e) => handleSliderTouch(e.nativeEvent.locationX)}
-                onResponderMove={(e) => handleSliderTouch(e.nativeEvent.locationX)}
-              >
-                <View style={[styles.sliderFill, { width: `${volume * 100}%` as any }]} pointerEvents="none" />
-                <View style={[styles.sliderThumb, { left: `${Math.max(0, volume * 100 - 1)}%` as any }]} pointerEvents="none" />
-              </View>
-              <Text style={styles.volumeValue}>{Math.round(volume * 100)}%</Text>
-            </View>
           </View>
         )}
 
         <View style={styles.runControls}>
-          <TouchableOpacity style={[styles.ctrlBtn, styles.ctrlBtnPause]} onPress={status === 'RUNNING' ? pauseSession : resumeSession}>
-            <Text style={styles.ctrlBtnPauseText}>{status === 'RUNNING' ? 'Tạm dừng  ⏸' : 'Tiếp tục  ▶'}</Text>
+          <TouchableOpacity style={[styles.ctrlBtn, styles.ctrlBtnPause, { backgroundColor: colors.surfaceSoft }]} onPress={status === 'RUNNING' ? pauseSession : resumeSession}>
+            <Text style={[styles.ctrlBtnPauseText, { color: colors.text }]}>{status === 'RUNNING' ? 'Tạm dừng  ⏸' : 'Tiếp tục  ▶'}</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={[styles.ctrlBtn, styles.ctrlBtnEnd]} onPress={() => { if (status === 'RUNNING') pauseSession(); setShowExitModal(true); }}>
-            <Text style={styles.ctrlBtnEndText}>Kết thúc</Text>
+          <TouchableOpacity style={[styles.ctrlBtn, styles.ctrlBtnEnd, { backgroundColor: 'transparent', borderColor: colors.border }]} onPress={() => { if (status === 'RUNNING') pauseSession(); setShowExitModal(true); }}>
+            <Text style={[styles.ctrlBtnEndText, { color: colors.textMuted }]}>Kết thúc</Text>
           </TouchableOpacity>
         </View>
 
@@ -238,13 +231,13 @@ export default function CalmSpace() {
 
   // ── Step 1: Chọn chế độ ──────────────────────────────────────────────────
   return (
-    <ThemedScreen showNightEffects nightEffectIntensity="normal">
-      <StatusBar barStyle="dark-content" />
+    <ThemedScreen showNightEffects nightEffectIntensity="normal" forceNightMode={true}>
+      <StatusBar barStyle="light-content" />
       <FocusCompleteModal visible={isFinished} status={status as any} option={selectedOption} actualRewardAmount={reward.amount} actualGrowthReward={reward.growth} plant={plant} onGoHome={handleGoHome} />
 
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-          <Text style={[styles.backIcon, { color: colors.text }]}>←</Text>
+          <ChevronLeft size={22} color={colors.text} />
           <Text style={[styles.backBtnText, { color: colors.text }]}>Quay lại</Text>
         </TouchableOpacity>
         <Text style={[styles.screenTitle, { color: colors.text }]}>Góc yên 🌿</Text>
@@ -258,7 +251,7 @@ export default function CalmSpace() {
 
         {/* Cây đang chọn */}
         <TouchableOpacity
-          style={styles.zenPlantSelector}
+          style={[styles.zenPlantSelector, { backgroundColor: colors.surfaceSoft, borderColor: colors.border }]}
           onPress={() => {
             // Cho phép đổi cây ngay ở đây mà không cần bắt đầu session
             router.push('/zen-setup' as any);
@@ -267,12 +260,12 @@ export default function CalmSpace() {
         >
           <Text style={styles.zenPlantEmoji}>🌿</Text>
           <View style={{ flex: 1 }}>
-            <Text style={styles.zenPlantLabel}>Cây thư giãn đang chọn</Text>
-            <Text style={styles.zenPlantName}>
+            <Text style={[styles.zenPlantLabel, { color: colors.textMuted }]}>Cây thư giãn đang chọn</Text>
+            <Text style={[styles.zenPlantName, { color: colors.text }]}>
               {selectedFlowerType?.name ?? 'Nhấn để chọn cây'}
             </Text>
           </View>
-          <Text style={styles.zenPlantChange}>Đổi ›</Text>
+          <Text style={[styles.zenPlantChange, { color: colors.primary }]}>Đổi ›</Text>
         </TouchableOpacity>
 
         {FOCUS_SESSION_OPTIONS.map((opt) => (
@@ -283,6 +276,7 @@ export default function CalmSpace() {
             selectedDuration={pendingDuration[opt.type] ?? 0}
             onSelectDuration={(d) => { setActiveType(opt.type); setPendingDuration((p) => ({ ...p, [opt.type]: d })); }}
             onStart={() => handleStart(opt)}
+            colors={colors}
           />
         ))}
         <View style={{ height: 48 }} />
@@ -304,14 +298,14 @@ const styles = StyleSheet.create({
   zenPlantName: { fontSize: 15, fontWeight: '600', color: COLORS.green.dark },
   zenPlantChange: { fontSize: 18, color: COLORS.green.main, fontWeight: '600' },
   header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 12, justifyContent: 'space-between' },
-  backBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 4, paddingRight: 8 },
-  backIcon: { fontSize: 18, color: COLORS.green.dark, fontWeight: '400' },
-  backBtnText: { fontSize: 14, color: COLORS.green.dark, fontWeight: '600' },
+  backBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingVertical: 4, paddingRight: 8 },
+  backBtnText: { fontSize: 15, color: COLORS.green.dark, fontWeight: '600' },
   screenTitle: { fontSize: 18, fontWeight: '700', color: COLORS.text.primary },
   content: { padding: 20, gap: 16 },
   intro: { fontSize: 14, color: COLORS.text.secondary, lineHeight: 24, textAlign: 'center', marginBottom: 4 },
 
   runHeader: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 14, gap: 12 },
+  backBtnCircle: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   modeLabelContainer: { flex: 1, alignItems: 'center' },
   modeLabelPill: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
@@ -332,13 +326,6 @@ const styles = StyleSheet.create({
   musicBarTitle: { fontSize: 13, fontWeight: '600', color: COLORS.text.primary },
   musicBarSub: { fontSize: 11, color: COLORS.text.muted, marginTop: 1 },
   changeMusicBtn: { backgroundColor: COLORS.green[100], borderRadius: 20, width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-
-  volumeRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  volumeIcon: { fontSize: 16 },
-  sliderTrack: { flex: 1, height: 6, backgroundColor: COLORS.green[100], borderRadius: 3, position: 'relative', overflow: 'visible' },
-  sliderFill: { position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: COLORS.green.main, borderRadius: 3 },
-  sliderThumb: { position: 'absolute', top: -5, width: 16, height: 16, backgroundColor: COLORS.green.main, borderRadius: 8, borderWidth: 2, borderColor: '#fff', shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.15, shadowRadius: 2, elevation: 2 },
-  volumeValue: { fontSize: 11, color: COLORS.text.muted, minWidth: 32, textAlign: 'right' },
 
   runControls: { flexDirection: 'row', paddingHorizontal: 24, paddingBottom: Platform.OS === 'android' ? 64 : 48, paddingTop: 12, gap: 12 },
   ctrlBtn: { flex: 1, height: 50, borderRadius: 14, justifyContent: 'center', alignItems: 'center' },

@@ -24,6 +24,7 @@ export interface CommunityPost {
   createdAt: string;
   reactionCounts: CommunityReactionCounts;
   myReactions?: CommunityReactionType[];
+  isMine?: boolean;
 }
 
 export interface CommunityFeedResponse {

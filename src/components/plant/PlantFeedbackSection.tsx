@@ -7,20 +7,69 @@ import { plantFeedbackApi, PlantComment } from '../../api/plantFeedback.api';
 import { useTimeTheme } from '../../contexts/TimeThemeContext';
 import { useAuth } from '../../hooks/useAuth';
 import { COLORS } from '../../constants/colors';
-
-const EMOJI_OPTIONS = ['❤️', '🌸', '😊', '💪', '🌿', '🥰', '✨'];
+import { Heart } from 'lucide-react-native';
 
 interface Props {
   plantId: string;
   updateDate: string | Date;
 }
 
+export function PlantReactionBadge({ plantId }: { plantId: string }) {
+  const { colors } = useTimeTheme();
+  const [myReaction, setMyReaction] = useState<string | null>(null);
+  const [reactions, setReactions] = useState<Record<string, number>>({});
+  
+  React.useEffect(() => {
+    plantFeedbackApi.getReactions(plantId).then((res) => {
+      setReactions(res.data);
+      setMyReaction(res.myReaction);
+    }).catch(() => {});
+  }, [plantId]);
+
+  const handleReact = async () => {
+    const isChanging = myReaction !== '❤️';
+    setMyReaction(isChanging ? '❤️' : null);
+    setReactions((prev) => {
+      const next = { ...prev };
+      if (myReaction) {
+        next[myReaction] = Math.max(0, (next[myReaction] ?? 1) - 1);
+        if (next[myReaction] === 0) delete next[myReaction];
+      }
+      if (isChanging) {
+        next['❤️'] = (next['❤️'] ?? 0) + 1;
+      }
+      return next;
+    });
+
+    try {
+      await plantFeedbackApi.react(plantId, '❤️');
+    } catch {}
+  };
+
+  return (
+    <TouchableOpacity
+      style={styles.floatingActionBtn}
+      onPress={handleReact}
+      activeOpacity={0.8}
+    >
+      <Heart 
+        size={18} 
+        color={myReaction === '❤️' ? '#EF4444' : '#4B5563'} 
+        fill={myReaction === '❤️' ? '#EF4444' : 'transparent'} 
+      />
+      {!!reactions['❤️'] && (
+        <Text style={[styles.floatingActionCount, { color: myReaction === '❤️' ? '#EF4444' : '#4B5563' }]}>
+          {reactions['❤️']}
+        </Text>
+      )}
+    </TouchableOpacity>
+  );
+}
+
 export function PlantFeedbackSection({ plantId, updateDate }: Props) {
   const { colors } = useTimeTheme();
   const { user } = useAuth();
 
-  const [myReaction, setMyReaction]   = useState<string | null>(null);
-  const [reactions, setReactions]     = useState<Record<string, number>>({});
   const [comments, setComments]       = useState<PlantComment[]>([]);
   const [commentText, setCommentText] = useState('');
   const [isLoading, setIsLoading]     = useState(false);
@@ -34,12 +83,7 @@ export function PlantFeedbackSection({ plantId, updateDate }: Props) {
     if (loaded) return;
     setIsLoading(true);
     try {
-      const [reactRes, commentRes] = await Promise.all([
-        plantFeedbackApi.getReactions(plantId),
-        plantFeedbackApi.getComments(plantId),
-      ]);
-      setReactions(reactRes.data);
-      setMyReaction(reactRes.myReaction);
+      const commentRes = await plantFeedbackApi.getComments(plantId);
       setComments(commentRes.data);
       setLoaded(true);
     } catch {
@@ -50,34 +94,6 @@ export function PlantFeedbackSection({ plantId, updateDate }: Props) {
   }, [plantId, loaded]);
 
   React.useEffect(() => { loadData(); }, [loadData]);
-
-  // ── React ───────────────────────────────────────────────────────────────
-  const handleReact = async (emoji: string) => {
-    const currentMyReaction = myReaction;
-    const isChanging = currentMyReaction !== emoji;
-
-    // Optimistic update
-    setMyReaction(isChanging ? emoji : null);
-    setReactions((prev) => {
-      const next = { ...prev };
-      // Giảm/xóa emoji cũ nếu có
-      if (currentMyReaction) {
-        next[currentMyReaction] = Math.max(0, (next[currentMyReaction] ?? 1) - 1);
-        if (next[currentMyReaction] === 0) delete next[currentMyReaction];
-      }
-      // Tăng emoji mới nếu đang đổi/thả mới
-      if (isChanging) {
-        next[emoji] = (next[emoji] ?? 0) + 1;
-      }
-      return next;
-    });
-
-    try {
-      await plantFeedbackApi.react(plantId, emoji);
-    } catch {
-      // ignore
-    }
-  };
 
   // ── Comment ─────────────────────────────────────────────────────────────
   const handleSendComment = async () => {
@@ -126,25 +142,6 @@ export function PlantFeedbackSection({ plantId, updateDate }: Props) {
 
   return (
     <View style={styles.container}>
-
-      {/* ── Emoji Picker ── */}
-      <View style={styles.emojiRow}>
-        {EMOJI_OPTIONS.map((emoji) => {
-          const count = reactions[emoji] ?? 0;
-          const isSelected = myReaction === emoji;
-          return (
-            <AnimatedEmojiBtn
-              key={emoji}
-              emoji={emoji}
-              count={count}
-              isSelected={isSelected}
-              colors={colors}
-              onPress={() => handleReact(emoji)}
-            />
-          );
-        })}
-      </View>
-
       {/* ── Comment Input (Only if haven't commented on this update) ── */}
       {!hasCommentedOnLatestUpdate && (
         <View style={[styles.inputRow, { borderColor: colors.border, backgroundColor: colors.background }]}>
@@ -254,23 +251,20 @@ const styles = StyleSheet.create({
   },
   center: { padding: 24, alignItems: 'center' },
 
-  emojiRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginBottom: 14,
-  },
-  emojiBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+  floatingActionBtn: {
+    position: 'absolute',
+    top: 12, right: 12,
+    backgroundColor: 'rgba(255, 255, 255, 0.85)',
     borderRadius: 20,
-    borderWidth: 1.5,
-    gap: 4,
+    flexDirection: 'row', alignItems: 'center',
+    paddingHorizontal: 12, paddingVertical: 8,
+    gap: 6,
+    shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 6, shadowOffset: { width: 0, height: 2 },
+    elevation: 3,
   },
-  emoji: { fontSize: 18 },
-  emojiCount: { fontSize: 12, fontWeight: '600' },
+  floatingActionCount: {
+    fontSize: 13, fontWeight: '700',
+  },
 
   inputRow: {
     flexDirection: 'row',
@@ -370,36 +364,3 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
 });
-
-// ── Animated Emoji Button ──────────────────────────────────────────────────
-const AnimatedEmojiBtn = ({ emoji, count, isSelected, onPress, colors }: any) => {
-  const scaleAnim = React.useRef(new Animated.Value(1)).current;
-
-  const handlePress = () => {
-    Animated.sequence([
-      Animated.timing(scaleAnim, { toValue: 1.3, duration: 100, useNativeDriver: true }),
-      Animated.spring(scaleAnim, { toValue: 1, friction: 3, useNativeDriver: true })
-    ]).start();
-    onPress();
-  };
-
-  return (
-    <TouchableOpacity onPress={handlePress} activeOpacity={0.8}>
-      <Animated.View
-        style={[
-          styles.emojiBtn,
-          {
-            transform: [{ scale: scaleAnim }],
-            backgroundColor: isSelected ? COLORS.green[100] : colors.background,
-            borderColor: isSelected ? COLORS.green[300] : colors.border,
-          },
-        ]}
-      >
-        <Text style={styles.emoji}>{emoji}</Text>
-        {count > 0 && (
-          <Text style={[styles.emojiCount, { color: colors.textMuted }]}>{count}</Text>
-        )}
-      </Animated.View>
-    </TouchableOpacity>
-  );
-};

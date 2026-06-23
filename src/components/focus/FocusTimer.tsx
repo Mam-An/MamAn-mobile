@@ -12,12 +12,16 @@ interface Props {
   progress: number; // 0–1
   sessionType: FocusSessionType;
   isPaused: boolean;
+  colors?: any;
+  isNight?: boolean;
 }
 
 export const FocusTimer: React.FC<Props> = ({
-  remainingSeconds, totalSeconds, progress, sessionType, isPaused,
+  remainingSeconds, totalSeconds, progress, sessionType, isPaused, colors: forcedColors, isNight: forcedIsNight,
 }) => {
-  const { colors, isNight } = useTimeTheme();
+  const timeTheme = useTimeTheme();
+  const colors = forcedColors || timeTheme.colors;
+  const isNight = forcedIsNight ?? timeTheme.isNight;
 
   // Message thay đổi mỗi 30s
   const [hint, setHint] = useState(() => getRandomFocusMessage(sessionType));

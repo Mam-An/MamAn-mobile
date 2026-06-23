@@ -26,6 +26,7 @@ const JournalItem: React.FC<{
   item: MoodJournal;
   colors: ReturnType<typeof useTimeTheme>['colors'];
 }> = ({ item, colors }) => {
+  const [imgLoaded, setImgLoaded] = useState(false);
   const option = getMoodOption(item.mood);
   return (
     <View style={[
@@ -33,10 +34,15 @@ const JournalItem: React.FC<{
       { backgroundColor: colors.surface, borderColor: colors.border },
     ]}>
       <View style={hStyles.row}>
-        {option && (
-          <Image source={option.icon} style={hStyles.icon} resizeMode="contain" />
-        )}
-        <View style={hStyles.info}>
+        {option ? (
+          <Image 
+            source={option.icon} 
+            style={hStyles.icon} 
+            resizeMode="contain" 
+            onLoad={() => setImgLoaded(true)} 
+          />
+        ) : null}
+        <View style={[hStyles.info, { opacity: (option && !imgLoaded) ? 0 : 1 }]}>
           <Text style={[hStyles.label, { color: colors.text }]}>
             {option?.label ?? item.mood}
           </Text>
@@ -46,10 +52,12 @@ const JournalItem: React.FC<{
         </View>
       </View>
       {item.note ? (
-        <Text style={[hStyles.note, { color: colors.text }]}>{item.note}</Text>
+        <Text style={[hStyles.note, { color: colors.text, opacity: (option && !imgLoaded) ? 0 : 1 }]}>
+          {item.note}
+        </Text>
       ) : null}
       {item.aiReply ? (
-        <View style={[hStyles.aiBox, { backgroundColor: colors.surfaceSoft }]}>
+        <View style={[hStyles.aiBox, { backgroundColor: colors.surfaceSoft, opacity: (option && !imgLoaded) ? 0 : 1 }]}>
           <Text style={[hStyles.aiLabel, { color: colors.primary }]}>🌱 Lời nhắn từ cây</Text>
           <Text style={[hStyles.aiText, { color: colors.text }]}>{item.aiReply}</Text>
         </View>
@@ -196,12 +204,14 @@ export default function Journal() {
                 {note.length}/300
               </Text>
 
-              <TouchableOpacity style={styles.aiToggleRow} onPress={handleToggleAi}>
-                <Text style={[styles.aiToggleText, { color: colors.text }]}>🌱 Nhận phản hồi từ cây (AI)</Text>
-                <View style={[styles.toggleCircle, useAi && { backgroundColor: colors.primary, borderColor: colors.primary }]}>
-                  {useAi && <View style={styles.toggleDot} />}
-                </View>
-              </TouchableOpacity>
+              {!entitlements?.canUseAiJournalReply && (
+                <TouchableOpacity style={styles.aiToggleRow} onPress={handleToggleAi}>
+                  <Text style={[styles.aiToggleText, { color: colors.text }]}>🌱 Nhận phản hồi từ cây (AI)</Text>
+                  <View style={[styles.toggleCircle, useAi && { backgroundColor: colors.primary, borderColor: colors.primary }]}>
+                    {useAi && <View style={styles.toggleDot} />}
+                  </View>
+                </TouchableOpacity>
+              )}
 
               <AppButton
                 title="Lưu nhật ký"

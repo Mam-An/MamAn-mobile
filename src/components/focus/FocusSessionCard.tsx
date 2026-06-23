@@ -11,13 +11,15 @@ interface Props {
   selectedDuration: number;
   onSelectDuration: (d: number) => void;
   onStart: () => void;
+  colors?: any; // Thêm prop colors để override từ bên ngoài
 }
 
 export const FocusSessionCard: React.FC<Props> = ({
-  option, isSelected, selectedDuration, onSelectDuration, onStart,
+  option, isSelected, selectedDuration, onSelectDuration, onStart, colors: forcedColors,
 }) => {
+  const { colors: defaultColors } = useTimeTheme();
+  const colors = forcedColors || defaultColors;
   const emoji = getFocusSessionEmoji(option.type);
-  const { colors } = useTimeTheme();
   const [isCustom, setIsCustom] = useState(false);
   const [customMinutes, setCustomMinutes] = useState('');
 

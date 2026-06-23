@@ -4,6 +4,7 @@ import {
   StatusBar, Platform, ActivityIndicator, Animated,
   Modal, Pressable, Image
 } from 'react-native';
+import { ChevronLeft } from 'lucide-react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAudioPlayer, setAudioModeAsync } from 'expo-audio';
@@ -73,7 +74,10 @@ export default function MusicSelectScreen() {
   const [tracks, setTracks] = useState<CalmMusicTrack[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [filter, setFilter] = useState<FilterType>('ALL');
-  const [selectedTrack, setSelectedTrack] = useState<CalmMusicTrack | null>(null);
+  const [selectedTrack, setSelectedTrack] = useState<CalmMusicTrack | null>(() => {
+    const session = calmSessionStore.get();
+    return session?.selectedTrack || null;
+  });
   const [previewingId, setPreviewingId] = useState<string | null>(null);
   const [countdown, setCountdown] = useState(60);
   const countdownRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -299,7 +303,7 @@ export default function MusicSelectScreen() {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity style={[styles.backBtn, { backgroundColor: colors.surfaceSoft }]} onPress={() => router.back()}>
-          <Text style={[styles.backIcon, { color: colors.primary }]}>←</Text>
+          <ChevronLeft size={24} color={colors.primary} />
         </TouchableOpacity>
         <View style={styles.headerCenter}>
           <Text style={[styles.headerTitle, { color: colors.text }]}>Chọn nhạc nền 🎵</Text>
@@ -563,7 +567,6 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.green[50],
     alignItems: 'center', justifyContent: 'center',
   },
-  backIcon: { fontSize: 20, color: COLORS.green.dark },
   headerCenter: { flex: 1, alignItems: 'center' },
   headerTitle: { fontSize: 17, fontWeight: '700', color: COLORS.text.primary },
   headerSub: { fontSize: 11, color: COLORS.text.muted, marginTop: 2 },

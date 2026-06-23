@@ -4,6 +4,7 @@ import {
   View, ScrollView, TouchableOpacity, StyleSheet,
   StatusBar, Image, ActivityIndicator, Animated, Dimensions,
 } from 'react-native';
+import { ChevronLeft } from 'lucide-react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemedScreen } from '../src/components/theme/ThemedScreen';
@@ -12,7 +13,7 @@ import { useZenPlant } from '../src/hooks/useZenPlant';
 import { calmSessionStore } from '../src/store/calmSessionStore';
 
 const { width: SCREEN_W } = Dimensions.get('window');
-const PREVIEW_SIZE = SCREEN_W * 0.55; // ảnh preview to ở giữa
+const PREVIEW_SIZE = SCREEN_W * 0.55;
 
 /**
  * Màn hình chọn cây Zen trước khi chọn nhạc.
@@ -26,18 +27,18 @@ export default function ZenSetupScreen() {
 
   // Animation nhịp thở cho ảnh preview
   const breathAnim = useRef(new Animated.Value(1)).current;
-  const glowAnim  = useRef(new Animated.Value(0.3)).current;
+  const glowAnim = useRef(new Animated.Value(0.3)).current;
 
   useEffect(() => {
     const loop = Animated.loop(
       Animated.sequence([
         Animated.parallel([
           Animated.timing(breathAnim, { toValue: 1.13, duration: 2200, useNativeDriver: true }),
-          Animated.timing(glowAnim,   { toValue: 0.7,  duration: 2200, useNativeDriver: true }),
+          Animated.timing(glowAnim, { toValue: 0.7, duration: 2200, useNativeDriver: true }),
         ]),
         Animated.parallel([
-          Animated.timing(breathAnim, { toValue: 1.0,  duration: 2200, useNativeDriver: true }),
-          Animated.timing(glowAnim,   { toValue: 0.2,  duration: 2200, useNativeDriver: true }),
+          Animated.timing(breathAnim, { toValue: 1.0, duration: 2200, useNativeDriver: true }),
+          Animated.timing(glowAnim, { toValue: 0.2, duration: 2200, useNativeDriver: true }),
         ]),
       ])
     );
@@ -81,7 +82,7 @@ export default function ZenSetupScreen() {
       {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-          <Text style={[styles.backIcon, { color: colors.primary }]}>←</Text>
+          <ChevronLeft size={24} color={colors.primary} />
         </TouchableOpacity>
         <Text style={[styles.title, { color: colors.text }]}>Chọn cây thư giãn 🌿</Text>
         <TouchableOpacity onPress={handleSkip} style={styles.skipBtn}>
@@ -223,7 +224,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   backBtn: { padding: 4 },
-  backIcon: { fontSize: 22 },
   skipBtn: { padding: 4 },
   skipText: { fontSize: 14 },
   title: { fontSize: 18, fontWeight: '700' },

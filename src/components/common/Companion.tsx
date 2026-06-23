@@ -42,8 +42,8 @@ const MESSAGES: Record<CompanionContext, string[]> = {
     'Lại đây rồi! Mình nhớ bạn lắm 💚\nCây cũng đang chờ bạn đấy!',
   ],
   garden_update: [
-    'Nhà vườn vừa gửi ảnh mới nè! 📸\nXem cây của bạn đang lớn thế nào rồi!',
-    'Cây thật của bạn đang phát triển tốt lắm! 🌿\nNhà vườn chăm sóc cẩn thận lắm đó.',
+    'Chào bạn! Mình vừa gửi ảnh cây thật mới nhất nè 📸\nVào xem cây của bạn đang lớn thế nào rồi nhé!',
+    'Cây thật của bạn đang phát triển tốt lắm! 🌿\nMình đang chăm sóc cẩn thận lắm đó.',
   ],
   upgrade_companion: [
     'Bạn muốn có một cây thật không?\nMình sẽ nhờ nhà vườn chăm và gửi ảnh cho bạn nhé ✨'
@@ -57,14 +57,14 @@ const MESSAGES: Record<CompanionContext, string[]> = {
 
 // ── Ảnh theo từng trạng thái ──────────────────────────────────────────────────
 const CONTEXT_IMAGE: Record<CompanionContext, any> = {
-  no_plant:      require('../../../assets/boring.png'),    // Buồn vì chưa có cây
-  has_tasks:     require('../../../assets/character.jpg'), // Bình thường, sẵn sàng
-  all_done:      require('../../../assets/happy.png'),     // Vui vẻ vì xong hết
-  loading:       require('../../../assets/thinking.png'),  // Đang suy nghĩ/chờ
-  greeting:      require('../../../assets/happy.png'),     // Chào đón vui vẻ
-  garden_update: require('../../../assets/wow.png'),       // Ngạc nhiên/phấn khích
-  upgrade_companion: require('../../../assets/thinking.png'),
-  upgrade_plus:  require('../../../assets/thinking.png'),
+  no_plant: require('../../../assets/boring.png'),    // Buồn vì chưa có cây
+  has_tasks: require('../../../assets/character.jpg'), // Bình thường, sẵn sàng
+  all_done: require('../../../assets/happy.png'),     // Vui vẻ vì xong hết
+  loading: require('../../../assets/thinking.png'),  // Đang suy nghĩ/chờ
+  greeting: require('../../../assets/happy.png'),     // Chào đón vui vẻ
+  garden_update: require('../../../assets/farmer.png'),       // Thông báo từ nhà vườn
+  upgrade_companion: require('../../../assets/farmer.png'),
+  upgrade_plus: require('../../../assets/thinking.png'),
 };
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
@@ -85,22 +85,26 @@ export const Companion: React.FC<CompanionProps> = ({ context, style }) => {
   const [message, setMessage] = useState(() => pickMessage(context));
 
   const bounceAnim = useRef(new Animated.Value(0)).current;
-  const fadeAnim   = useRef(new Animated.Value(0)).current;
-  const scaleAnim  = useRef(new Animated.Value(0.95)).current;
+  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const scaleAnim = useRef(new Animated.Value(0.95)).current;
 
   useEffect(() => {
     setMessage(pickMessage(context));
   }, [context]);
 
   useEffect(() => {
-    Animated.timing(fadeAnim, {
-      toValue: 1, duration: 400, useNativeDriver: true,
-    }).start();
+    // Trì hoãn hiện bóng thoại (bubble text) 250ms để đợi ảnh mascot load xong
+    Animated.sequence([
+      Animated.delay(250),
+      Animated.timing(fadeAnim, {
+        toValue: 1, duration: 400, useNativeDriver: true,
+      })
+    ]).start();
 
     const bounce = Animated.loop(
       Animated.sequence([
         Animated.timing(bounceAnim, { toValue: -6, duration: 800, useNativeDriver: true }),
-        Animated.timing(bounceAnim, { toValue: 0,  duration: 800, useNativeDriver: true }),
+        Animated.timing(bounceAnim, { toValue: 0, duration: 800, useNativeDriver: true }),
       ]),
     );
     const pulse = Animated.loop(

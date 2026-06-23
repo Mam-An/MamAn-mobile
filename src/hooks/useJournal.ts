@@ -8,7 +8,7 @@ export const useJournal = () => {
 
   const { data: journals = [], isLoading } = useQuery({
     queryKey: ['journals'],
-    queryFn: journalService.getMyJournals,
+    queryFn: () => journalService.getMyJournals(),
     staleTime: 30_000,
   });
 

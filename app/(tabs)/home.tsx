@@ -1,6 +1,7 @@
 import { AppText as Text } from '../../src/components/common/AppText';
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { View, ScrollView, StyleSheet, TouchableOpacity, Image, Alert, Modal, TextInput, Text as RNText } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
 import { PlantAvatar } from '../../src/components/plant/PlantAvatar';
 import { PlantProgress } from '../../src/components/plant/PlantProgress';
@@ -12,6 +13,7 @@ import { Screen } from '../../src/components/common/Screen';
 import { LoadingView } from '../../src/components/common/LoadingView';
 import { Companion } from '../../src/components/common/Companion';
 import { ThemedScreen } from '../../src/components/theme/ThemedScreen';
+import { StageUpModal } from '../../src/components/plant/StageUpModal';
 import { useAuth } from '../../src/hooks/useAuth';
 import { useVirtualPlant, usePlantUpdates } from '../../src/hooks/usePlant';
 import { useTasks } from '../../src/hooks/useTasks';
@@ -21,6 +23,7 @@ import { PlantResourceType } from '../../src/types/plant.type';
 import { formatRelativeTime } from '../../src/utils/date';
 import { useNotifications } from '../../src/hooks/useNotifications';
 import { TaskCompleteResult, ShareBonusInfo } from '../../src/components/task/TaskCompleteModal';
+import { HarvestButton } from '../../src/features/achievements/components/HarvestButton';
 
 // ── Section header ───────────────────────────────────────────────────────────
 const SectionHeader: React.FC<{
@@ -58,6 +61,32 @@ export default function Home() {
   const [renameVisible, setRenameVisible] = useState(false);
   const [newName, setNewName] = useState('');
   const [plantMessage, setPlantMessage] = useState<string | null>(null);
+  const [stageUpAlert, setStageUpAlert] = useState<PlantStatus | null>(null);
+  const [gardenImgLoaded, setGardenImgLoaded] = useState(false);
+
+  // Kiểm tra nếu cây lên cấp (stage thay đổi) khi mở app
+  useEffect(() => {
+    if (plant && stage) {
+      const checkStageChange = async () => {
+        try {
+          const key = `plant_stage_${plant.id}`;
+          const savedStage = await AsyncStorage.getItem(key);
+          
+          if (savedStage && savedStage !== stage) {
+            // Có thay đổi giai đoạn so với lần trước lưu
+            setStageUpAlert(stage);
+          }
+          
+          if (savedStage !== stage) {
+            await AsyncStorage.setItem(key, stage);
+          }
+        } catch (error) {
+          console.error('[Home] checkStageChange error:', error);
+        }
+      };
+      checkStageChange();
+    }
+  }, [plant, stage]);
 
   const latestUpdate = updates[0];
 
@@ -259,6 +288,30 @@ export default function Home() {
           </>
         )}
 
+        {/* ── Banner thu hoạch — chỉ hiện khi DB xác nhận BLOOMING ── */}
+        {plant && plant.status === 'BLOOMING' && (
+          <View style={styles.harvestBanner}>
+            <View style={styles.harvestBannerLeft}>
+              <Text style={styles.harvestBannerEmoji}>🌸</Text>
+              <View>
+                <Text style={styles.harvestBannerTitle}>Hoa đã nở rồi!</Text>
+                <Text style={styles.harvestBannerSub}>Sẵn sàng thu hoạch vào bộ sưu tập</Text>
+              </View>
+            </View>
+            <HarvestButton
+              plantId={plant.id}
+              plantName={plant.nickname ?? plant.flowerType.name}
+              onHarvestSuccess={() => router.replace('/(tabs)/home')}
+            />
+          </View>
+        )}
+
+        <StageUpModal
+          visible={!!stageUpAlert}
+          newStage={stageUpAlert || 'GROWING'}
+          plantName={plant?.nickname || 'Mầm An'}
+          onClose={() => setStageUpAlert(null)}
+        />
 
 
         {/* ── Resources ── */}
@@ -365,9 +418,11 @@ export default function Home() {
                   source={{ uri: latestUpdate.imageUrl }}
                   style={styles.updateImage}
                   resizeMode="cover"
+                  onLoad={() => setGardenImgLoaded(true)}
+                  onError={() => setGardenImgLoaded(true)}
                 />
               ) : null}
-              <View style={styles.updateInfo}>
+              <View style={[styles.updateInfo, { opacity: (latestUpdate.imageUrl && !gardenImgLoaded) ? 0 : 1 }]}>
                 <Text style={[styles.updateNote, { color: colors.text }]} numberOfLines={2}>
                   {latestUpdate.note ?? 'Cây của bạn đang lớn lên từng ngày...'}
                 </Text>
@@ -692,4 +747,40 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   calmBtnText: { color: '#fff', fontWeight: '700', fontSize: 13 },
+
+  // ── Harvest banner ─────────────────────────────────────────────────────────
+  harvestBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: '#FFF4EE',
+    borderRadius: 20,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    borderWidth: 1.5,
+    borderColor: '#FDDBC8',
+    shadowColor: '#E8630A',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.12,
+    shadowRadius: 10,
+    elevation: 4,
+  },
+  harvestBannerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    flex: 1,
+  },
+  harvestBannerEmoji: { fontSize: 28 },
+  harvestBannerTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#BF4800',
+  },
+  harvestBannerSub: {
+    fontSize: 12,
+    color: '#A05A30',
+    marginTop: 1,
+  },
 });
+

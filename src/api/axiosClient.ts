@@ -13,7 +13,7 @@ const CLOUD_URL = 'https://garden-be.vercel.app/api/v1';
 const LOCAL_URL = 'http://192.168.1.199:3000/api/v1';
 
 const getBaseURL = () => {
-  return LOCAL_URL;
+  return CLOUD_URL;
 };
 
 const axiosClient = axios.create({

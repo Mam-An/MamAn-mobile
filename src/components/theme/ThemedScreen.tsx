@@ -14,6 +14,8 @@ interface Props {
    * Mặc định: true. Tắt đối với màn hình không có input (vd: timer đang chạy).
    */
   avoidKeyboard?: boolean;
+  /** Bắt buộc giao diện màn hình ở chế độ ban đêm */
+  forceNightMode?: boolean;
 }
 
 /**
@@ -33,14 +35,20 @@ export const ThemedScreen: React.FC<Props> = ({
   showNightEffects = false,
   nightEffectIntensity = 'normal',
   avoidKeyboard = true,
+  forceNightMode = false,
 }) => {
-  const { colors, isNight, settings } = useTimeTheme();
+  const timeTheme = useTimeTheme();
   const insets = useSafeAreaInsets();
+  
+  // Nếu forceNightMode thì ghi đè isNight và màu background
+  const isNight = forceNightMode ? true : timeTheme.isNight;
+  const colors = forceNightMode ? { ...timeTheme.colors, background: '#121F17' } : timeTheme.colors; // fallback bgColor
+  const settings = timeTheme.settings;
 
   const shouldShowStars =
     showNightEffects &&
     isNight &&
-    settings.enableNightEffects;
+    (forceNightMode || settings.enableNightEffects);
 
   const barStyle = isNight ? 'light-content' : 'dark-content';
 

@@ -6,7 +6,7 @@ import { useTimeTheme } from '../../contexts/TimeThemeContext';
 import { COLORS } from '../../constants/colors';
 import { formatDate } from '../../utils/date';
 import { PLANT_STAGES } from '../../constants/plantStages';
-import { PlantFeedbackSection } from '../plant/PlantFeedbackSection';
+import { PlantFeedbackSection, PlantReactionBadge } from '../plant/PlantFeedbackSection';
 
 // ── Config ───────────────────────────────────────────────────────────────────
 
@@ -22,8 +22,9 @@ const TimelineImage: React.FC<{
   fallbackEmoji: string;
   surfaceSoft: string;
   textMuted: string;
+  onLoad: () => void;
 }> = ({
-  uri, fallbackEmoji, surfaceSoft, textMuted,
+  uri, fallbackEmoji, surfaceSoft, textMuted, onLoad
 }) => {
   const [errored, setErrored] = useState(false);
 
@@ -41,7 +42,8 @@ const TimelineImage: React.FC<{
       source={{ uri }}
       style={[styles.image, { backgroundColor: surfaceSoft }]}
       resizeMode="cover"
-      onError={() => setErrored(true)}
+      onError={() => { setErrored(true); onLoad(); }}
+      onLoad={onLoad}
     />
   );
 };
@@ -64,6 +66,8 @@ export const TimelineItem: React.FC<TimelineItemProps> = ({
   realPlantId,
 }) => {
   const { colors } = useTimeTheme();
+  const [imgLoaded, setImgLoaded] = useState(false);
+  
   const stageInfo = PLANT_STAGES[update.status];
   const stageEmoji = STATUS_EMOJI[update.status];
   const stageColor = COLORS.stages[update.status] ?? colors.primary;
@@ -72,8 +76,12 @@ export const TimelineItem: React.FC<TimelineItemProps> = ({
     <View style={styles.row}>
       {/* ── Timeline track ── */}
       <View style={styles.track}>
-        <View style={[styles.dot, { backgroundColor: stageColor }]}>
-          <Text style={styles.dotEmoji}>{stageEmoji}</Text>
+        <View style={[styles.dot, { backgroundColor: stageColor, overflow: 'hidden' }]}>
+          <Image 
+            source={require('../../../assets/farmer.png')} 
+            style={{ width: '100%', height: '100%' }} 
+            resizeMode="cover" 
+          />
         </View>
         {!isLast && <View style={[styles.line, { backgroundColor: colors.border }]} />}
       </View>
@@ -87,15 +95,21 @@ export const TimelineItem: React.FC<TimelineItemProps> = ({
           isFirst && { borderWidth: 1.5, borderColor: colors.primarySoft, marginBottom: 0 },
         ]}>
           {/* Image with error fallback */}
-          <TimelineImage
-            uri={update.imageUrl}
-            fallbackEmoji={stageEmoji}
-            surfaceSoft={colors.surfaceSoft}
-            textMuted={colors.textMuted}
-          />
+          <View style={{ position: 'relative' }}>
+            <TimelineImage
+              uri={update.imageUrl}
+              fallbackEmoji={stageEmoji}
+              surfaceSoft={colors.surfaceSoft}
+              textMuted={colors.textMuted}
+              onLoad={() => setImgLoaded(true)}
+            />
+            {realPlantId && (
+              <PlantReactionBadge plantId={realPlantId} />
+            )}
+          </View>
 
           {/* Content */}
-          <View style={styles.content}>
+          <View style={[styles.content, { opacity: (update.imageUrl && !imgLoaded) ? 0 : 1 }]}>
             {/* Status badge */}
             <View style={[styles.badge, { backgroundColor: stageColor + '22' }]}>
               <Text style={[styles.badgeText, { color: stageColor }]}>
@@ -116,7 +130,10 @@ export const TimelineItem: React.FC<TimelineItemProps> = ({
             {/* Health note */}
             {update.healthNote && (
               <View style={[styles.healthBox, { backgroundColor: colors.surfaceSoft }]}>
-                <Text style={[styles.healthLabel, { color: colors.primary }]}>🌿 Ghi chú từ nhà vườn</Text>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+                  <Image source={require('../../../assets/farmer.png')} style={{ width: 20, height: 20, borderRadius: 10 }} />
+                  <Text style={[styles.healthLabel, { color: colors.primary }]}>Ghi chú từ nhà vườn</Text>
+                </View>
                 <Text style={[styles.healthNote, { color: colors.text }]}>{update.healthNote}</Text>
               </View>
             )}

@@ -4,15 +4,7 @@ import { View, Image, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { CommunityPost, CommunityReactionType } from '../../types/community.type';
 import { useTimeTheme } from '../../contexts/TimeThemeContext';
 import { formatRelativeTime } from '../../utils/date';
-
-// ── Reaction config ────────────────────────────────────────────────────────────
-const REACTIONS: { type: CommunityReactionType; image: any; label: string }[] = [
-  { type: 'LOVE',   image: require('../../../assets/yeu_thuong.png'), label: 'Yêu thương' },
-  { type: 'LIGHT',  image: require('../../../assets/mat_troi.png'),   label: 'Ánh sáng' },
-  { type: 'SPROUT', image: require('../../../assets/image1.png'),      label: 'Cùng cố gắng' },
-  { type: 'HUG',    image: require('../../../assets/suong_mai.png'),   label: 'Không cô đơn' },
-  { type: 'THANKS', image: require('../../../assets/phan_bon.png'),    label: 'Cảm ơn' },
-];
+import { Heart } from 'lucide-react-native';
 
 interface Props {
   post: CommunityPost;
@@ -25,15 +17,32 @@ export const CommunityPostCard: React.FC<Props> = memo(({ post, onReact, onRepor
   const { colors } = useTimeTheme();
 
   const handleMoreOptions = () => {
-    const options: any[] = [
-      { text: 'Báo cáo', onPress: onReport },
-    ];
-    if (onDelete) {
-      options.push({ text: 'Xóa bài', style: 'destructive', onPress: onDelete });
+    const options: any[] = [];
+    
+    if (!post.isMine) {
+      options.push({ text: 'Báo cáo bài viết', onPress: onReport });
     }
+
+    if (onDelete) {
+      options.push({ 
+        text: 'Thu hồi bài viết', 
+        style: 'destructive', 
+        onPress: () => {
+          Alert.alert(
+            'Mầm hơi tiếc đó 🥺',
+            'Bạn có chắc chắn muốn thu hồi khoảnh khắc này khỏi Vườn chung không?',
+            [
+              { text: 'Để Mầm giữ lại', style: 'cancel' },
+              { text: 'Thu hồi', style: 'destructive', onPress: onDelete },
+            ]
+          );
+        }
+      });
+    }
+    
     options.push({ text: 'Hủy', style: 'cancel' });
 
-    Alert.alert('Tùy chọn', undefined, options);
+    Alert.alert('Tùy chọn', 'Bạn muốn làm gì với khoảnh khắc này?', options);
   };
 
   return (
@@ -74,38 +83,20 @@ export const CommunityPostCard: React.FC<Props> = memo(({ post, onReact, onRepor
 
       {/* Reactions */}
       <View style={[styles.reactionRow, { borderTopColor: colors.border }]}>
-        {REACTIONS.map((r) => {
-          const count = post.reactionCounts?.[r.type] ?? 0;
-          const isActive = post.myReactions?.includes(r.type) ?? false;
-          return (
-            <TouchableOpacity
-              key={r.type}
-              style={[
-                styles.reactionBtn,
-                { backgroundColor: colors.background },
-                isActive && { backgroundColor: colors.primarySoft },
-              ]}
-              onPress={() => onReact(r.type)}
-              activeOpacity={0.7}
-            >
-              <Image source={r.image} style={styles.reactionImg} />
-              <Text style={[
-                styles.reactionCount,
-                { color: colors.textMuted },
-                isActive && { color: colors.primary },
-              ]}>
-                {count > 0 ? count : ''}
-              </Text>
-              <Text style={[
-                styles.reactionLabel,
-                { color: colors.textMuted },
-                isActive && { color: colors.primary, fontWeight: '600' },
-              ]}>
-                {r.label}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
+        <TouchableOpacity
+          style={styles.actionBtn}
+          onPress={() => onReact('LOVE')}
+          activeOpacity={0.7}
+        >
+          <Heart 
+            size={24} 
+            color={post.myReactions?.includes('LOVE') ? '#EF4444' : colors.textMuted} 
+            fill={post.myReactions?.includes('LOVE') ? '#EF4444' : 'transparent'} 
+          />
+          <Text style={[styles.actionCount, { color: post.myReactions?.includes('LOVE') ? '#EF4444' : colors.textMuted }]}>
+            {post.reactionCounts?.['LOVE'] || 0}
+          </Text>
+        </TouchableOpacity>
       </View>
     </View>
   );
@@ -147,15 +138,13 @@ const styles = StyleSheet.create({
   reactionRow: {
     flexDirection: 'row',
     borderTopWidth: 1,
-    paddingHorizontal: 6, paddingVertical: 8,
-    gap: 4,
+    paddingHorizontal: 14, paddingVertical: 12,
+    gap: 16,
   },
-  reactionBtn: {
-    flex: 1, alignItems: 'center', justifyContent: 'center',
-    gap: 2, paddingVertical: 6,
-    borderRadius: 10,
+  actionBtn: {
+    flexDirection: 'row', alignItems: 'center', gap: 6,
   },
-  reactionImg: { width: 24, height: 24, borderRadius: 12 },
-  reactionCount: { fontSize: 12, fontWeight: '600', minHeight: 16 },
-  reactionLabel: { fontSize: 9, textAlign: 'center' },
+  actionCount: {
+    fontSize: 14, fontWeight: '500',
+  },
 });

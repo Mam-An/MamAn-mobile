@@ -115,8 +115,8 @@ export default function CommunityScreen() {
             post={item}
             onReact={(type) => handleReact(item.id, type)}
             onReport={() => setReportPostId(item.id)}
-            // onDelete chỉ hiển thị nếu là chủ bài (server sẽ kiểm tra lại)
-            onDelete={() => handleDelete(item.id)}
+            // onDelete chỉ hiển thị nếu là chủ bài
+            onDelete={item.isMine ? () => handleDelete(item.id) : undefined}
           />
         )}
         ItemSeparatorComponent={() => <View style={{ height: 12 }} />}

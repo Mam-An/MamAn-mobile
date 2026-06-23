@@ -3,6 +3,7 @@ import React, { useState, useCallback } from 'react';
 import {
   View, ScrollView, StyleSheet, TouchableOpacity, RefreshControl, Image,
 } from 'react-native';
+import { ChevronLeft, Flower2, ChevronRight } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { ThemedScreen } from '../../../components/theme/ThemedScreen';
@@ -74,8 +75,8 @@ export function AchievementScreen() {
       >
         {/* ── Header ── */}
         <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
-          <TouchableOpacity style={styles.backBtn} onPress={() => router.replace('/(tabs)')}>
-            <Text style={[styles.backIcon, { color: colors.text }]}>🏠</Text>
+          <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
+            <ChevronLeft size={28} color={colors.text} />
           </TouchableOpacity>
           <View style={styles.headerCenter}>
             <Image
@@ -110,6 +111,24 @@ export function AchievementScreen() {
               : `Còn ${totalCount - unlockedCount} dấu mốc đang chờ bạn`}
           </Text>
         </View>
+
+        {/* ── Vườn Hoa — Entry Banner ── */}
+        <TouchableOpacity
+          style={[styles.flowerGardenBanner, { backgroundColor: COLORS.green[50], borderColor: COLORS.green[200] }]}
+          onPress={() => router.push('/flower-garden')}
+          activeOpacity={0.85}
+        >
+          <View style={styles.fgLeft}>
+            <Text style={styles.fgEmoji}>🌺</Text>
+            <View style={styles.fgTexts}>
+              <Text style={[styles.fgTitle, { color: COLORS.green.dark }]}>Vườn Hoa của tôi</Text>
+              <Text style={[styles.fgSub, { color: COLORS.green.main }]}>
+                Xem các loài hoa bạn đã thu hoạch
+              </Text>
+            </View>
+          </View>
+          <ChevronRight size={20} color={COLORS.green.main} />
+        </TouchableOpacity>
 
         {/* ── Category Filters ── */}
         <ScrollView
@@ -170,7 +189,6 @@ const styles = StyleSheet.create({
 
   header: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 20 },
   backBtn: { padding: 4, width: 40 },
-  backIcon: { fontSize: 20 },
   headerCenter: { flex: 1, alignItems: 'center', gap: 4 },
   headerImage: { width: 120, height: 120, marginBottom: 8 },
   headerTitle: { fontSize: 20, fontWeight: '700', textAlign: 'center' },
@@ -199,4 +217,15 @@ const styles = StyleSheet.create({
 
   footerQuote: { marginTop: 16, alignItems: 'center', paddingVertical: 8 },
   footerText: { fontSize: 13, fontStyle: 'italic', textAlign: 'center' },
+
+  // ── Vườn Hoa banner ──────────────────────────────────────────────────────────
+  flowerGardenBanner: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    borderRadius: 16, borderWidth: 1, padding: 14, marginBottom: 16,
+  },
+  fgLeft: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 },
+  fgEmoji: { fontSize: 32 },
+  fgTexts: { flex: 1 },
+  fgTitle: { fontSize: 15, fontWeight: '700' },
+  fgSub: { fontSize: 12, marginTop: 2 },
 });
