@@ -15,17 +15,12 @@ import { calmSessionStore } from '../src/store/calmSessionStore';
 const { width: SCREEN_W } = Dimensions.get('window');
 const PREVIEW_SIZE = SCREEN_W * 0.55;
 
-/**
- * Màn hình chọn cây Zen trước khi chọn nhạc.
- * Luồng: calm-space → zen-setup → music-select → (dismiss 2) → calm-space
- */
 export default function ZenSetupScreen() {
   const { colors } = useTimeTheme();
   const insets = useSafeAreaInsets();
   const { flowerTypes, selectedFlowerType, selectZenPlant } = useZenPlant();
   const [localSelectedId, setLocalSelectedId] = useState<string | null>(null);
 
-  // Animation nhịp thở cho ảnh preview
   const breathAnim = useRef(new Animated.Value(1)).current;
   const glowAnim = useRef(new Animated.Value(0.3)).current;
 
@@ -46,7 +41,6 @@ export default function ZenSetupScreen() {
     return () => loop.stop();
   }, [breathAnim, glowAnim]);
 
-  // Sync selection khi mount (chỉ lần đầu, không trigger lại khi quay từ music-select)
   const didInitRef = useRef(false);
   useFocusEffect(useCallback(() => {
     if (!didInitRef.current) {
@@ -59,9 +53,7 @@ export default function ZenSetupScreen() {
   const previewPlant = flowerTypes.find(f => f.id === effectiveId) ?? flowerTypes[0];
 
   const navigateToMusic = () => {
-    // Dùng router.replace để thay zen-setup bằng music-select trong stack
-    // → stack sẽ là: calm-space → music-select (không còn zen-setup)
-    // → khi music-select dismiss(1) sẽ về thẳng calm-space
+
     router.replace('/music-select' as any);
   };
 
@@ -79,7 +71,6 @@ export default function ZenSetupScreen() {
     <ThemedScreen showNightEffects nightEffectIntensity="normal" avoidKeyboard={false}>
       <StatusBar barStyle="dark-content" />
 
-      {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
           <ChevronLeft size={24} color={colors.primary} />
@@ -90,9 +81,8 @@ export default function ZenSetupScreen() {
         </TouchableOpacity>
       </View>
 
-      {/* Preview cây đang chọn — to, có animation nhịp thở */}
       <View style={styles.previewWrap}>
-        {/* Toàn bộ cây (glow + ảnh) scale cùng nhau */}
+
         <Animated.View
           style={{
             width: PREVIEW_SIZE + 48,
@@ -102,7 +92,7 @@ export default function ZenSetupScreen() {
             transform: [{ scale: breathAnim }],
           }}
         >
-          {/* Glow ring — opacity */}
+
           <Animated.View
             style={{
               position: 'absolute',
@@ -113,7 +103,7 @@ export default function ZenSetupScreen() {
               opacity: glowAnim,
             }}
           />
-          {/* Ảnh cây */}
+
           {previewPlant?.imageUrl ? (
             <Image
               source={{ uri: previewPlant.imageUrl }}
@@ -144,7 +134,6 @@ export default function ZenSetupScreen() {
           )}
         </Animated.View>
 
-        {/* Tên cây đang chọn */}
         <Text style={[styles.previewName, { color: colors.text }]}>
           {previewPlant?.name ?? 'Chọn cây bên dưới'}
         </Text>
@@ -153,7 +142,6 @@ export default function ZenSetupScreen() {
         </Text>
       </View>
 
-      {/* Danh sách cây — chọn 1 */}
       <ScrollView
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
@@ -200,7 +188,6 @@ export default function ZenSetupScreen() {
         <View style={{ height: 120 }} />
       </ScrollView>
 
-      {/* CTA */}
       <View style={[styles.ctaWrap, { backgroundColor: colors.background, paddingBottom: Math.max(insets.bottom + 16, 40) }]}>
         <TouchableOpacity
           style={[styles.ctaBtn, { backgroundColor: effectiveId ? colors.primary : colors.border }]}
@@ -228,7 +215,6 @@ const styles = StyleSheet.create({
   skipText: { fontSize: 14 },
   title: { fontSize: 18, fontWeight: '700' },
 
-  // Preview area
   previewWrap: {
     alignItems: 'center',
     paddingVertical: 20,
@@ -253,7 +239,6 @@ const styles = StyleSheet.create({
     fontStyle: 'italic',
   },
 
-  // Chips
   listContent: { paddingHorizontal: 20 },
   chipRow: {
     flexDirection: 'row',
@@ -279,7 +264,6 @@ const styles = StyleSheet.create({
   emptyWrap: { alignItems: 'center', gap: 12, paddingTop: 60 },
   emptyText: { fontSize: 14 },
 
-  // CTA
   ctaWrap: {
     position: 'absolute',
     bottom: 0, left: 0, right: 0,

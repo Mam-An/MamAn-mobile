@@ -46,7 +46,6 @@ export default function Tasks() {
               Hoàn thành một việc nhỏ để chăm cây và chăm chính mình. 🌿
             </Text>
 
-            {/* Progress bar */}
             <View style={styles.progressRow}>
               <View style={[styles.progressBarBg, { backgroundColor: colors.primarySoft }]}>
                 <View

@@ -9,7 +9,7 @@ import { useTimeTheme } from '../../contexts/TimeThemeContext';
 interface Props {
   remainingSeconds: number;
   totalSeconds: number;
-  progress: number; // 0–1
+  progress: number;
   sessionType: FocusSessionType;
   isPaused: boolean;
   colors?: any;
@@ -23,7 +23,6 @@ export const FocusTimer: React.FC<Props> = ({
   const colors = forcedColors || timeTheme.colors;
   const isNight = forcedIsNight ?? timeTheme.isNight;
 
-  // Message thay đổi mỗi 30s
   const [hint, setHint] = useState(() => getRandomFocusMessage(sessionType));
 
   useEffect(() => {
@@ -31,7 +30,7 @@ export const FocusTimer: React.FC<Props> = ({
     const interval = setInterval(() => {
       setHint((prev) => {
         let nextHint = getRandomFocusMessage(sessionType);
-        // Tránh bị lặp lại cùng một câu liên tiếp
+
         let attempts = 0;
         while (nextHint === prev && attempts < 5) {
           nextHint = getRandomFocusMessage(sessionType);
@@ -39,7 +38,7 @@ export const FocusTimer: React.FC<Props> = ({
         }
         return nextHint;
       });
-    }, 30000); // Đổi mỗi 30 giây
+    }, 30000);
 
     return () => clearInterval(interval);
   }, [sessionType, isPaused]);
@@ -48,22 +47,18 @@ export const FocusTimer: React.FC<Props> = ({
 
   return (
     <View style={styles.wrapper}>
-      {/* Câu động viên */}
+
       <View style={styles.hintContainer}>
         <Text style={[styles.hint, isNight && { color: colors.textMuted }]}>"{hint}"</Text>
       </View>
 
-      {/* Tiêu đề phiên */}
       <Text style={[styles.sessionTitle, { color: colors.textMuted }]}>{sessionTitle}</Text>
 
-      {/* Countdown to lớn */}
       <Text style={[styles.countdown, { color: colors.text }]}>{formatCountdown(remainingSeconds)}</Text>
 
-      {/* Trạng thái */}
       <Text style={styles.statusDot}>
         {isPaused ? '⏸ Đang tạm dừng' : '● Đang chạy'}
       </Text>
-
 
     </View>
   );
@@ -96,7 +91,6 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
 
-  // Progress
   progressRow: {
     width: '100%',
     flexDirection: 'row',
@@ -124,7 +118,6 @@ const styles = StyleSheet.create({
     textAlign: 'right',
   },
 
-  // Câu động viên
   hintContainer: {
     paddingHorizontal: 16,
     marginBottom: 24,

@@ -25,7 +25,6 @@ import { useNotifications } from '../../src/hooks/useNotifications';
 import { TaskCompleteResult, ShareBonusInfo } from '../../src/components/task/TaskCompleteModal';
 import { HarvestButton } from '../../src/features/achievements/components/HarvestButton';
 
-// ── Section header ───────────────────────────────────────────────────────────
 const SectionHeader: React.FC<{
   title: string;
   actionLabel?: string;
@@ -42,7 +41,6 @@ const SectionHeader: React.FC<{
   </View>
 );
 
-// ── Home Screen ──────────────────────────────────────────────────────────────
 export default function Home() {
   const { user } = useAuth();
   const {
@@ -57,26 +55,25 @@ export default function Home() {
 
   const careEffectRef = useRef<CareEffectHandle>(null);
   const [showActionSheet, setShowActionSheet] = useState(false);
-  
+
   const [renameVisible, setRenameVisible] = useState(false);
   const [newName, setNewName] = useState('');
   const [plantMessage, setPlantMessage] = useState<string | null>(null);
   const [stageUpAlert, setStageUpAlert] = useState<PlantStatus | null>(null);
   const [gardenImgLoaded, setGardenImgLoaded] = useState(false);
 
-  // Kiểm tra nếu cây lên cấp (stage thay đổi) khi mở app
   useEffect(() => {
     if (plant && stage) {
       const checkStageChange = async () => {
         try {
           const key = `plant_stage_${plant.id}`;
           const savedStage = await AsyncStorage.getItem(key);
-          
+
           if (savedStage && savedStage !== stage) {
-            // Có thay đổi giai đoạn so với lần trước lưu
+
             setStageUpAlert(stage);
           }
-          
+
           if (savedStage !== stage) {
             await AsyncStorage.setItem(key, stage);
           }
@@ -90,7 +87,6 @@ export default function Home() {
 
   const latestUpdate = updates[0];
 
-  // ── Hoàn thành task: chỉ lưu tài nguyên, không trigger hiệu ứng ────────────
   const handleCompleteTask = async (result: TaskCompleteResult): Promise<ShareBonusInfo | void> => {
     const { task, note, photo, shareToCommunity, visibility } = result;
     const outcome = await completeTask({
@@ -105,10 +101,9 @@ export default function Home() {
     return outcome?.shareBonus;
   };
 
-  // ── Người dùng chọn hành động chăm cây ──────────────────────────────────────
   const handlePlantAction = (resourceType: PlantResourceType) => {
     const spent = spendResource(
-      resourceType, 
+      resourceType,
       ACTION_COST,
       (aiMsg) => {
         if (aiMsg) {
@@ -121,15 +116,13 @@ export default function Home() {
         setTimeout(() => setPlantMessage(null), 4000);
       }
     );
-    if (!spent) return; // PlantActionSheet đã xử lý thông báo lỗi bên trong
+    if (!spent) return;
 
-    // Kích hoạt hiệu ứng trên cây
     careEffectRef.current?.trigger(resourceType);
   };
 
   if (plantLoading) return <LoadingView message="Đang tải vườn của bạn..." />;
 
-  // User chưa có cây ảo
   if (hasNoPlant) {
     return (
       <ThemedScreen showNightEffects>
@@ -270,13 +263,13 @@ export default function Home() {
                     <TouchableOpacity onPress={() => setRenameVisible(false)} style={styles.modalBtn}>
                       <Text style={styles.modalCancel}>Hủy</Text>
                     </TouchableOpacity>
-                    <TouchableOpacity 
+                    <TouchableOpacity
                       style={styles.modalBtn}
-                      onPress={() => { 
+                      onPress={() => {
                         if (newName.trim()) {
-                          renamePlant(newName.trim()); 
+                          renamePlant(newName.trim());
                         }
-                        setRenameVisible(false); 
+                        setRenameVisible(false);
                       }}
                     >
                       <Text style={styles.modalSave}>Lưu</Text>
@@ -312,7 +305,6 @@ export default function Home() {
           plantName={plant?.nickname || 'Mầm An'}
           onClose={() => setStageUpAlert(null)}
         />
-
 
         {/* ── Resources ── */}
         {plant && (
@@ -440,7 +432,6 @@ export default function Home() {
   );
 }
 
-// ── Styles ───────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
   content: {
     paddingHorizontal: 20,
@@ -511,7 +502,6 @@ const styles = StyleSheet.create({
   },
   startBtnText: { fontSize: 16, fontWeight: '700', color: '#fff' },
 
-  // ── Plant card ─────────────────────────────────────────────────────────────
   plantCard: {
     backgroundColor: COLORS.surface,
     borderRadius: 24,
@@ -724,7 +714,7 @@ const styles = StyleSheet.create({
     color: '#4ADE80',
     fontWeight: '700',
   },
-  // ── Góc yên card ──
+
   calmCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -748,7 +738,6 @@ const styles = StyleSheet.create({
   },
   calmBtnText: { color: '#fff', fontWeight: '700', fontSize: 13 },
 
-  // ── Harvest banner ─────────────────────────────────────────────────────────
   harvestBanner: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -783,4 +772,3 @@ const styles = StyleSheet.create({
     marginTop: 1,
   },
 });
-

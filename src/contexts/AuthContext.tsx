@@ -10,8 +10,6 @@ import { User } from '../types/auth.type';
 import { authService } from '../services/auth.service';
 import { syncPushTokenToServer } from '../services/pushNotification.service';
 
-// ─── Types ──────────────────────────────────────────────────────────────────
-
 interface AuthState {
   user: User | null;
   isAuthenticated: boolean;
@@ -25,24 +23,19 @@ interface AuthContextValue extends AuthState {
   restoreSession: () => Promise<void>;
 }
 
-// ─── Context ─────────────────────────────────────────────────────────────────
-
 export const AuthContext = createContext<AuthContextValue | undefined>(undefined);
-
-// ─── Provider ────────────────────────────────────────────────────────────────
 
 interface AuthProviderProps {
   children: React.ReactNode;
-  queryClient: QueryClient; // Nhận vào để clear cache khi đổi tài khoản
+  queryClient: QueryClient;
 }
 
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children, queryClient }) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  // Flag: đã login thành công rồi, không cho restoreSession ghi đè user=null
+
   const loggedInRef = useRef(false);
 
-  // Restore session on mount — 8s timeout để không spin mãi nếu backend sập
   const restoreSession = useCallback(async () => {
     try {
       setIsLoading(true);
@@ -50,10 +43,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, queryClien
         authService.restoreSession(),
         new Promise<null>((resolve) => setTimeout(() => resolve(null), 8000)),
       ]);
-      // Nếu login() đã chạy xong trước, không overwrite user đã set
+
       if (!loggedInRef.current) {
         setUser(restoredUser);
-        // Sync push token lên server sau khi khôi phục session thành công
+
         if (restoredUser) {
           syncPushTokenToServer().catch((e) =>
             console.error('[AuthContext] syncPushTokenToServer error:', e)
@@ -74,14 +67,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, queryClien
   }, [restoreSession]);
 
   const login = useCallback(async (email: string, password: string) => {
-    // KHÔNG set isLoading ở đây — isLoading chỉ dành cho restoreSession (app boot)
-    // Nếu set isLoading=true rồi false, có thể gây race condition:
-    //   isLoading=false + user chưa được set → tabs/_layout redirect về login
+
     queryClient.clear();
     const loggedUser = await authService.login(email, password);
     loggedInRef.current = true;
     setUser(loggedUser);
-    // Sync push token lên server sau khi login thành công
+
     syncPushTokenToServer().catch((e) =>
       console.error('[AuthContext] syncPushTokenToServer error:', e)
     );
@@ -92,11 +83,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children, queryClien
   }, []);
 
   const logout = useCallback(async () => {
-    loggedInRef.current = false; // reset để restoreSession hoạt động bình thường sau
-    // Set user=null ngay lập tức để UI phản hồi nhanh
+    loggedInRef.current = false;
+
     setUser(null);
     queryClient.clear();
-    // Gọi API logout sau (best-effort, không cần await)
+
     authService.logout().catch(() => {});
   }, [queryClient]);
 

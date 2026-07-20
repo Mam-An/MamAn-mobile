@@ -44,14 +44,13 @@ export default function Login() {
 
   return (
     <Screen scroll padded backgroundColor={COLORS.background}>
-      {/* ── Logo area ── */}
+
       <View style={styles.header}>
         <Image source={require('../assets/image1.png')} style={{ width: 80, height: 80, borderRadius: 40, marginBottom: 12 }} />
         <Text style={styles.appName}>Mầm An</Text>
         <Text style={styles.subtitle}>Chăm một mầm nhỏ,{'\n'}chăm lại chính mình.</Text>
       </View>
 
-      {/* ── Form ── */}
       <View style={styles.form}>
         <AppInput
           label="Email"
@@ -91,7 +90,6 @@ export default function Login() {
         />
       </View>
 
-      {/* ── Footer ── */}
       <View style={styles.footer}>
         <Text style={styles.footerText}>Chưa có tài khoản? </Text>
         <TouchableOpacity onPress={() => router.push('/register')}>

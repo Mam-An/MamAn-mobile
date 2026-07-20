@@ -9,26 +9,12 @@ interface Props {
   style?: ViewStyle;
   showNightEffects?: boolean;
   nightEffectIntensity?: 'low' | 'normal';
-  /**
-   * Bọc nội dung trong KeyboardAvoidingView để bàn phím không che ô nhập.
-   * Mặc định: true. Tắt đối với màn hình không có input (vd: timer đang chạy).
-   */
+
   avoidKeyboard?: boolean;
-  /** Bắt buộc giao diện màn hình ở chế độ ban đêm */
+
   forceNightMode?: boolean;
 }
 
-/**
- * ThemedScreen — wrapper thay thế Screen cho các màn cần hiệu ứng ban đêm.
- *
- * Dùng:
- *   <ThemedScreen showNightEffects>
- *     ...content...
- *   </ThemedScreen>
- *
- * Cách dùng với intensity:
- *   <ThemedScreen showNightEffects nightEffectIntensity="low">
- */
 export const ThemedScreen: React.FC<Props> = ({
   children,
   style,
@@ -39,10 +25,9 @@ export const ThemedScreen: React.FC<Props> = ({
 }) => {
   const timeTheme = useTimeTheme();
   const insets = useSafeAreaInsets();
-  
-  // Nếu forceNightMode thì ghi đè isNight và màu background
+
   const isNight = forceNightMode ? true : timeTheme.isNight;
-  const colors = forceNightMode ? { ...timeTheme.colors, background: '#121F17' } : timeTheme.colors; // fallback bgColor
+  const colors = forceNightMode ? { ...timeTheme.colors, background: '#121F17' } : timeTheme.colors;
   const settings = timeTheme.settings;
 
   const shouldShowStars =
@@ -90,4 +75,3 @@ const styles = StyleSheet.create({
     flex: 1,
   },
 });
-

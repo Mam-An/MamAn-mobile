@@ -12,7 +12,6 @@ import { Notification } from '../src/types/notification.type';
 import { COLORS } from '../src/constants/colors';
 import { formatRelativeTime } from '../src/utils/date';
 
-// ── Type config ───────────────────────────────────────────────────────────────
 const TYPE_CONFIG: Record<
   Notification['type'],
   { emoji: string; label: string; route?: string }
@@ -22,7 +21,6 @@ const TYPE_CONFIG: Record<
   system:          { emoji: '📢', label: 'Hệ thống' },
 };
 
-// ── Notification row ──────────────────────────────────────────────────────────
 const NotifRow: React.FC<{
   item: Notification;
   onPress: (item: Notification) => void;
@@ -47,7 +45,6 @@ const NotifRow: React.FC<{
   );
 };
 
-// ── Main screen ───────────────────────────────────────────────────────────────
 export default function Notifications() {
   const {
     notifications, isLoading, refetch,

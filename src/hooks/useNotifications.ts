@@ -10,7 +10,7 @@ export const useNotifications = () => {
     queryKey: ['notifications'],
     queryFn: notificationService.getNotifications,
     staleTime: 60_000,
-    refetchInterval: 10000, // Tự động kiểm tra thông báo mới mỗi 10 giây (Polling realtime)
+    refetchInterval: 10000,
   });
 
   const unreadCount = useMemo(

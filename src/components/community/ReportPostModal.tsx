@@ -37,7 +37,7 @@ export const ReportPostModal: React.FC<Props> = ({ visible, onClose, onSubmit })
         onClose();
       }, 1800);
     } catch {
-      // Im lặng — không hiện lỗi kỹ thuật
+
     } finally {
       setLoading(false);
     }

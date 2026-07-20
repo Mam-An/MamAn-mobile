@@ -18,15 +18,15 @@ export const CommunityPostCard: React.FC<Props> = memo(({ post, onReact, onRepor
 
   const handleMoreOptions = () => {
     const options: any[] = [];
-    
+
     if (!post.isMine) {
       options.push({ text: 'Báo cáo bài viết', onPress: onReport });
     }
 
     if (onDelete) {
-      options.push({ 
-        text: 'Thu hồi bài viết', 
-        style: 'destructive', 
+      options.push({
+        text: 'Thu hồi bài viết',
+        style: 'destructive',
         onPress: () => {
           Alert.alert(
             'Mầm hơi tiếc đó 🥺',
@@ -39,7 +39,7 @@ export const CommunityPostCard: React.FC<Props> = memo(({ post, onReact, onRepor
         }
       });
     }
-    
+
     options.push({ text: 'Hủy', style: 'cancel' });
 
     Alert.alert('Tùy chọn', 'Bạn muốn làm gì với khoảnh khắc này?', options);
@@ -47,7 +47,7 @@ export const CommunityPostCard: React.FC<Props> = memo(({ post, onReact, onRepor
 
   return (
     <View style={[styles.card, { backgroundColor: colors.surface, shadowColor: colors.shadow }]}>
-      {/* Header */}
+
       <View style={styles.header}>
         <View style={[styles.avatarCircle, { backgroundColor: colors.primarySoft }]}>
           {post.avatarUrl
@@ -67,7 +67,6 @@ export const CommunityPostCard: React.FC<Props> = memo(({ post, onReact, onRepor
         </TouchableOpacity>
       </View>
 
-      {/* Image */}
       {post.imageUrl ? (
         <Image
           source={{ uri: post.imageUrl }}
@@ -76,22 +75,20 @@ export const CommunityPostCard: React.FC<Props> = memo(({ post, onReact, onRepor
         />
       ) : null}
 
-      {/* Caption */}
       {post.content ? (
         <Text style={[styles.content, { color: colors.text }]}>{post.content}</Text>
       ) : null}
 
-      {/* Reactions */}
       <View style={[styles.reactionRow, { borderTopColor: colors.border }]}>
         <TouchableOpacity
           style={styles.actionBtn}
           onPress={() => onReact('LOVE')}
           activeOpacity={0.7}
         >
-          <Heart 
-            size={24} 
-            color={post.myReactions?.includes('LOVE') ? '#EF4444' : colors.textMuted} 
-            fill={post.myReactions?.includes('LOVE') ? '#EF4444' : 'transparent'} 
+          <Heart
+            size={24}
+            color={post.myReactions?.includes('LOVE') ? '#EF4444' : colors.textMuted}
+            fill={post.myReactions?.includes('LOVE') ? '#EF4444' : 'transparent'}
           />
           <Text style={[styles.actionCount, { color: post.myReactions?.includes('LOVE') ? '#EF4444' : colors.textMuted }]}>
             {post.reactionCounts?.['LOVE'] || 0}

@@ -24,20 +24,16 @@ import { CommunityPost, CommunityReactionType } from '../../src/types/community.
 export default function CommunityScreen() {
   const insets = useSafeAreaInsets();
 
-  // Data
   const { data, isLoading, isRefetching, refetch, isError } = useCommunityPosts();
   const posts: CommunityPost[] = data?.data ?? [];
   const { colors } = useTimeTheme();
 
-  // Mutations
   const toggleReaction = useToggleReaction();
   const reportPost = useReportPost();
   const deletePost = useDeletePost();
 
-  // Report modal state
   const [reportPostId, setReportPostId] = useState<string | null>(null);
 
-  // ── Handlers ─────────────────────────────────────────────────────────────────
   const handleReact = useCallback((postId: string, type: CommunityReactionType) => {
     toggleReaction.mutate({ postId, type });
   }, [toggleReaction]);
@@ -51,7 +47,6 @@ export default function CommunityScreen() {
     deletePost.mutate(postId);
   }, [deletePost]);
 
-  // ── Loading / Error ───────────────────────────────────────────────────────────
   if (isLoading) return <LoadingView message="Đang tải Vườn chung..." />;
 
   if (isError) {
@@ -69,7 +64,6 @@ export default function CommunityScreen() {
     );
   }
 
-  // ── Main ──────────────────────────────────────────────────────────────────────
   return (
     <ThemedScreen showNightEffects>
       <FlatList
@@ -115,14 +109,13 @@ export default function CommunityScreen() {
             post={item}
             onReact={(type) => handleReact(item.id, type)}
             onReport={() => setReportPostId(item.id)}
-            // onDelete chỉ hiển thị nếu là chủ bài
+
             onDelete={item.isMine ? () => handleDelete(item.id) : undefined}
           />
         )}
         ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
       />
 
-      {/* Report modal */}
       <ReportPostModal
         visible={reportPostId !== null}
         onClose={() => setReportPostId(null)}

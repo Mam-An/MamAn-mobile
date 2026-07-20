@@ -1,7 +1,5 @@
 import { DayPeriod, TimeThemeColors } from '../types/theme.type';
 
-// ── Bộ màu theo từng khung giờ ─────────────────────────────────────────────────
-
 export const TIME_THEMES: Record<DayPeriod, TimeThemeColors> = {
   MORNING: {
     background:  '#F4FBF5',
@@ -53,16 +51,14 @@ export const TIME_THEMES: Record<DayPeriod, TimeThemeColors> = {
   },
 };
 
-// ── Xác định khung giờ hiện tại ────────────────────────────────────────────────
 export function getDayPeriod(date?: Date): DayPeriod {
   const hour = (date ?? new Date()).getHours();
   if (hour >= 5 && hour < 11)  return 'MORNING';
   if (hour >= 11 && hour < 17) return 'AFTERNOON';
   if (hour >= 17 && hour < 20) return 'EVENING';
-  return 'NIGHT'; // 20:00 – 05:00
+  return 'NIGHT';
 }
 
-// ── Lấy màu theo khung giờ ─────────────────────────────────────────────────────
 export function getColorsByPeriod(period: DayPeriod): TimeThemeColors {
   return TIME_THEMES[period];
 }

@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
   fullWidth: {
     width: '100%',
   },
-  // Variants
+
   primary: {
     backgroundColor: COLORS.green.main,
   },
@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
   disabled: {
     opacity: 0.5,
   },
-  // Labels
+
   label: {
     fontSize: 16,
     fontWeight: '600',

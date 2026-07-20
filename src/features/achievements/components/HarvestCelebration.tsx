@@ -12,11 +12,6 @@ interface HarvestCelebrationProps {
   onDismiss: () => void;
 }
 
-/**
- * Modal ăn mừng sau khi thu hoạch thành công.
- * Tự động đóng sau 3.5 giây, hoặc user chạm vào để đóng sớm.
- * Dùng React Native built-in Animated (không cần reanimated).
- */
 export const HarvestCelebration: React.FC<HarvestCelebrationProps> = ({
   visible,
   harvest,
@@ -56,7 +51,7 @@ export const HarvestCelebration: React.FC<HarvestCelebrationProps> = ({
       const timer = setTimeout(onDismiss, 3500);
       return () => clearTimeout(timer);
     } else {
-      // Reset về trạng thái ban đầu khi đóng
+
       scaleAnim.setValue(0);
       opacityAnim.setValue(0);
       emojiYAnim.setValue(30);
@@ -81,7 +76,7 @@ export const HarvestCelebration: React.FC<HarvestCelebrationProps> = ({
             },
           ]}
         >
-          {/* Ảnh hoa nếu có, hoặc fallback emoji */}
+
           <Animated.View
             style={[styles.emojiWrap, { transform: [{ translateY: emojiYAnim }] }]}
           >

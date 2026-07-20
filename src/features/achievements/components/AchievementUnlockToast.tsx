@@ -27,14 +27,13 @@ export const AchievementUnlockToast: React.FC<Props> = ({ notification, onDismis
 
   useEffect(() => {
     if (!notification) {
-      // Slide out
+
       translateY.value = withTiming(-120, { duration: 300 });
       opacity.value = withTiming(0, { duration: 300 });
       scale.value = withTiming(0.92, { duration: 300 });
       return;
     }
 
-    // Slide in with spring bounce
     translateY.value = withSpring(0, { damping: 14, stiffness: 180 });
     opacity.value    = withTiming(1, { duration: 250 });
     scale.value      = withSequence(
@@ -42,7 +41,6 @@ export const AchievementUnlockToast: React.FC<Props> = ({ notification, onDismis
       withSpring(1.0,  { damping: 18, stiffness: 200 }),
     );
 
-    // Auto dismiss after 3.5s
     const timer = setTimeout(() => {
       translateY.value = withTiming(-120, { duration: 300 });
       opacity.value    = withTiming(0, { duration: 300 });
@@ -74,12 +72,11 @@ export const AchievementUnlockToast: React.FC<Props> = ({ notification, onDismis
         onPress={onDismiss}
         activeOpacity={0.9}
       >
-        {/* Shimmer dot */}
+
         <View style={styles.emojiWrap}>
           <Text style={styles.emoji}>{notification.emoji}</Text>
         </View>
 
-        {/* Text */}
         <View style={styles.textWrap}>
           <Text style={styles.label}>Thành tựu mở khóa ✨</Text>
           <Text style={styles.title} numberOfLines={1}>
@@ -87,7 +84,6 @@ export const AchievementUnlockToast: React.FC<Props> = ({ notification, onDismis
           </Text>
         </View>
 
-        {/* Close hint */}
         <Text style={styles.closeHint}>✕</Text>
       </TouchableOpacity>
     </Animated.View>
@@ -101,7 +97,7 @@ const styles = StyleSheet.create({
     right: 16,
     zIndex: 9999,
     elevation: 20,
-    // Shadow iOS
+
     shadowColor: COLORS.green.dark,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.2,
@@ -116,7 +112,7 @@ const styles = StyleSheet.create({
     gap: 12,
     borderWidth: 1.5,
     borderColor: COLORS.green[200],
-    // Soft green left bar via borderLeftColor
+
     borderLeftWidth: 4,
     borderLeftColor: COLORS.green.main,
   },

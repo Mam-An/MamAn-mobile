@@ -11,7 +11,7 @@ interface Props {
   selectedDuration: number;
   onSelectDuration: (d: number) => void;
   onStart: () => void;
-  colors?: any; // Thêm prop colors để override từ bên ngoài
+  colors?: any;
 }
 
 export const FocusSessionCard: React.FC<Props> = ({
@@ -23,7 +23,6 @@ export const FocusSessionCard: React.FC<Props> = ({
   const [isCustom, setIsCustom] = useState(false);
   const [customMinutes, setCustomMinutes] = useState('');
 
-  // Nếu bị bỏ chọn chế độ này, reset custom state
   useEffect(() => {
     if (!isSelected) {
       setIsCustom(false);
@@ -31,7 +30,6 @@ export const FocusSessionCard: React.FC<Props> = ({
     }
   }, [isSelected]);
 
-  // Tính lại phần thưởng tỷ lệ theo thời gian (dựa trên mốc nhỏ nhất)
   const minDuration = option.durations[0] || 60;
   const ratio = selectedDuration > 0 ? (selectedDuration / minDuration) : 1;
   const scaledReward = Math.max(1, Math.floor(option.rewardAmount * ratio));
@@ -54,7 +52,6 @@ export const FocusSessionCard: React.FC<Props> = ({
         </View>
       </View>
 
-      {/* Duration chips */}
       <View style={styles.chips}>
         {option.durations.map((d) => (
           <TouchableOpacity
@@ -78,7 +75,7 @@ export const FocusSessionCard: React.FC<Props> = ({
             </Text>
           </TouchableOpacity>
         ))}
-        {/* Nút Tùy chỉnh */}
+
         <TouchableOpacity
           style={[
             styles.chip,
@@ -101,7 +98,6 @@ export const FocusSessionCard: React.FC<Props> = ({
         </TouchableOpacity>
       </View>
 
-      {/* Input tùy chỉnh (chỉ hiện khi chọn Tùy chỉnh) */}
       {isCustom && (
         <View style={styles.customInputRow}>
           <TextInput
@@ -126,12 +122,10 @@ export const FocusSessionCard: React.FC<Props> = ({
         </View>
       )}
 
-      {/* Reward hint */}
       <Text style={[styles.rewardHint, { color: colors.textMuted }]}>
         +{scaledReward} {option.rewardResource} · +{scaledGrowth} điểm phát triển
       </Text>
 
-      {/* Start button — chỉ hiện khi chọn duration */}
       {isSelected && selectedDuration > 0 && (
         <TouchableOpacity style={[styles.startBtn, { backgroundColor: colors.primary }]} onPress={onStart}>
           <Text style={styles.startBtnText}>Bắt đầu phiên →</Text>

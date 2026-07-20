@@ -33,7 +33,7 @@ export default function Timeline() {
         <View style={[styles.list, { paddingBottom: insets.bottom + 40, flex: 1, justifyContent: 'center' }]}>
           <View style={[styles.upgradeCard, { backgroundColor: colors.surface, borderColor: colors.border, alignItems: 'center' }]}>
             <Companion context="upgrade_companion" style={{ marginBottom: 16 }} />
-            <TouchableOpacity 
+            <TouchableOpacity
               style={[styles.upgradeBtn, { backgroundColor: colors.primary, width: '100%' }]}
               onPress={() => router.push('/packages')}
             >

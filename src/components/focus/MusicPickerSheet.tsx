@@ -10,7 +10,7 @@ import { COLORS } from '../../constants/colors';
 
 type FilterType = 'ALL' | 'INSTRUMENTAL' | 'LYRICS';
 
-const PREVIEW_DURATION = 60; // giây nghe thử
+const PREVIEW_DURATION = 60;
 
 const CATEGORY_LABELS: Record<string, string> = {
   rain:    '🌧 Mưa',
@@ -26,7 +26,7 @@ interface Props {
   selectedTrack: CalmMusicTrack | null;
   isLoading: boolean;
   onSelect: (track: CalmMusicTrack | null) => void;
-  /** Gọi khi nhấn "Bắt đầu phiên" — bắt đầu session với track đang chọn */
+
   onConfirm: () => void;
   onClose: () => void;
 }
@@ -40,11 +40,9 @@ export function MusicPickerSheet({
   const countdownRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const previewingRef = useRef<string | null>(null);
 
-  // Player riêng chỉ dùng để nghe thử trong picker
   const previewPlayer = useAudioPlayer(null);
   const previewStatus = useAudioPlayerStatus(previewPlayer);
 
-  // Waveform animation
   const bars = useRef([...Array(5)].map(() => new Animated.Value(0.3))).current;
   const waveAnim = useRef<Animated.CompositeAnimation | null>(null);
 
@@ -66,12 +64,11 @@ export function MusicPickerSheet({
     bars.forEach(b => b.setValue(0.3));
   }, [bars]);
 
-  // Dọn dẹp khi đóng picker
   useEffect(() => {
     if (!visible) {
       stopPreview();
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+
   }, [visible]);
 
   const stopPreview = useCallback(() => {
@@ -84,13 +81,12 @@ export function MusicPickerSheet({
   }, [previewPlayer, stopWave]);
 
   const startPreview = useCallback(async (track: CalmMusicTrack) => {
-    // Nếu đang nghe thử track này → dừng
+
     if (previewingRef.current === track.id) {
       stopPreview();
       return;
     }
 
-    // Dừng preview cũ
     if (countdownRef.current) clearInterval(countdownRef.current);
     try { previewPlayer.pause(); } catch (_) {}
 
@@ -109,7 +105,6 @@ export function MusicPickerSheet({
       console.warn('[Preview] error:', err);
     }
 
-    // Đếm ngược 60s
     countdownRef.current = setInterval(() => {
       setCountdown(prev => {
         if (prev <= 1) {
@@ -123,7 +118,7 @@ export function MusicPickerSheet({
 
   const handleSelectTrack = (track: CalmMusicTrack) => {
     if (track.id === selectedTrack?.id) {
-      onSelect(null); // bỏ chọn
+      onSelect(null);
     } else {
       onSelect(track);
     }
@@ -145,7 +140,6 @@ export function MusicPickerSheet({
     return tracks;
   }, [tracks, filter]);
 
-  // ── Render ────────────────────────────────────────────────────────────────
   return (
     <Modal
       visible={visible}
@@ -157,10 +151,9 @@ export function MusicPickerSheet({
       <TouchableOpacity style={styles.backdrop} activeOpacity={1} onPress={handleClose} />
 
       <View style={styles.sheet}>
-        {/* Handle */}
+
         <View style={styles.handle} />
 
-        {/* Header */}
         <View style={styles.header}>
           <View>
             <Text style={styles.title}>🎵 Chọn nhạc nền</Text>
@@ -171,7 +164,6 @@ export function MusicPickerSheet({
           </TouchableOpacity>
         </View>
 
-        {/* Filter tabs */}
         <View style={styles.filterRow}>
           {(['ALL', 'INSTRUMENTAL', 'LYRICS'] as FilterType[]).map((f) => (
             <TouchableOpacity
@@ -186,7 +178,6 @@ export function MusicPickerSheet({
           ))}
         </View>
 
-        {/* Track list */}
         {isLoading ? (
           <View style={styles.loadingBox}>
             <ActivityIndicator color={COLORS.green.main} />
@@ -198,7 +189,7 @@ export function MusicPickerSheet({
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.listContent}
           >
-            {/* Không nhạc */}
+
             <TouchableOpacity
               style={[styles.trackRow, !selectedTrack && styles.trackRowSelected]}
               onPress={() => { onSelect(null); }}
@@ -229,14 +220,14 @@ export function MusicPickerSheet({
                 return (
                   <View key={track.id}>
                     <View style={[styles.trackRow, isSelected && styles.trackRowSelected]}>
-                      {/* Icon — nhấn để preview */}
+
                       <TouchableOpacity
                         style={[styles.trackIconBox, isPreviewing && styles.trackIconBoxPlaying]}
                         onPress={() => startPreview(track)}
                         activeOpacity={0.7}
                       >
                         {isPreviewing ? (
-                          // Waveform animation
+
                           <View style={styles.waveform}>
                             {bars.map((anim, i) => (
                               <Animated.View
@@ -252,7 +243,6 @@ export function MusicPickerSheet({
                         )}
                       </TouchableOpacity>
 
-                      {/* Info — nhấn để chọn */}
                       <TouchableOpacity
                         style={styles.trackMeta}
                         onPress={() => handleSelectTrack(track)}
@@ -269,7 +259,6 @@ export function MusicPickerSheet({
                         </View>
                       </TouchableOpacity>
 
-                      {/* Check / Preview action */}
                       {isSelected ? (
                         <View style={styles.checkCircle}><Text style={styles.checkText}>✓</Text></View>
                       ) : (
@@ -283,7 +272,6 @@ export function MusicPickerSheet({
                       )}
                     </View>
 
-                    {/* Preview countdown bar */}
                     {isPreviewing && (
                       <View style={styles.previewBar}>
                         <View style={[styles.previewProgress, { width: `${(countdown / PREVIEW_DURATION) * 100}%` as any }]} />
@@ -325,7 +313,6 @@ export function MusicPickerSheet({
   );
 }
 
-// ── Styles ────────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)' },
   sheet: {
@@ -386,7 +373,6 @@ const styles = StyleSheet.create({
   trackIconBoxPlaying: { backgroundColor: COLORS.green.main },
   trackEmoji: { fontSize: 22 },
 
-  // Waveform bars
   waveform: { flexDirection: 'row', alignItems: 'center', gap: 3, height: 22 },
   waveBar: {
     width: 3, height: 16,
@@ -417,7 +403,6 @@ const styles = StyleSheet.create({
   },
   previewBtnText: { fontSize: 12, color: COLORS.green.dark, fontWeight: '600' },
 
-  // Preview countdown
   previewBar: {
     marginHorizontal: 4, marginBottom: 8,
     backgroundColor: COLORS.green[100],
@@ -438,7 +423,6 @@ const styles = StyleSheet.create({
   loadingText: { fontSize: 13, color: COLORS.text.muted },
   emptyText: { textAlign: 'center', padding: 32, fontSize: 13, color: COLORS.text.muted },
 
-  // Footer
   footer: {
     paddingHorizontal: 20,
     paddingBottom: Platform.OS === 'android' ? 28 : 12,

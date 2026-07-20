@@ -2,14 +2,13 @@ import React, { useEffect, useRef, forwardRef, useImperativeHandle } from 'react
 import { View, Animated, StyleSheet, Text as RNText } from 'react-native';
 import { PlantResourceType } from '../../types/plant.type';
 
-// ── Config hiệu ứng theo loại tài nguyên ─────────────────────────────────────
 const EFFECT_CONFIG: Record<PlantResourceType, {
   emoji: string;
-  particles: string[];  // emoji đa dạng để tạo cảm giác thật hơn
+  particles: string[];
   color: string;
-  count: number;        // số hạt
-  spread: number;       // độ rộng lan ra
-  height: number;       // chiều cao bay lên
+  count: number;
+  spread: number;
+  height: number;
   style: 'rain' | 'burst' | 'float' | 'swirl';
 }> = {
   WATER: {
@@ -68,7 +67,6 @@ const EFFECT_CONFIG: Record<PlantResourceType, {
   },
 };
 
-// ── Particle theo từng style ───────────────────────────────────────────────────
 interface ParticleProps {
   emoji: string;
   delay: number;
@@ -86,23 +84,23 @@ const Particle: React.FC<ParticleProps> = ({ emoji, delay, startX, config, index
   const rotate     = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
-    // Tính toán hướng bay theo style
+
     let targetX = startX;
     let targetY = -config.height;
 
     if (config.style === 'burst') {
-      // Bắn ra tất cả hướng như pháo hoa
+
       const angle = (index / total) * Math.PI * 2;
       targetX = startX + Math.cos(angle) * config.spread;
       targetY = -config.height * 0.6 + Math.sin(angle) * 30;
     } else if (config.style === 'swirl') {
-      // Xoáy ra bên
+
       targetX = startX + (index % 2 === 0 ? config.spread : -config.spread);
     } else if (config.style === 'rain') {
-      // Rơi thẳng rồi lan nhẹ
+
       targetX = startX + (Math.random() - 0.5) * config.spread;
     } else {
-      // float — lơ lửng nhẹ nhàng
+
       targetX = startX + (Math.random() - 0.5) * config.spread * 0.7;
     }
 
@@ -159,7 +157,6 @@ const Particle: React.FC<ParticleProps> = ({ emoji, delay, startX, config, index
   );
 };
 
-// ── Ripple ring effect ─────────────────────────────────────────────────────────
 const RippleRing: React.FC<{ color: string; delay: number }> = ({ color, delay }) => {
   const scale   = useRef(new Animated.Value(0.3)).current;
   const opacity = useRef(new Animated.Value(0.8)).current;
@@ -184,7 +181,6 @@ const RippleRing: React.FC<{ color: string; delay: number }> = ({ color, delay }
   );
 };
 
-// ── Component chính ───────────────────────────────────────────────────────────
 export interface CareEffectHandle {
   trigger: (resourceType: PlantResourceType) => void;
 }
@@ -214,11 +210,10 @@ export const CareEffect = forwardRef<CareEffectHandle, CareEffectProps>(
           const config = EFFECT_CONFIG[type];
           return (
             <React.Fragment key={id}>
-              {/* Ripple rings */}
+
               <RippleRing color={config.color} delay={0} />
               <RippleRing color={config.color} delay={200} />
 
-              {/* Particles */}
               {Array.from({ length: config.count }).map((_, i) => (
                 <Particle
                   key={`${id}-${i}`}

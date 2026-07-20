@@ -19,7 +19,7 @@ export function useZenPlant() {
       if (id) {
         setSelectedId(id);
       } else if (flowerTypes.length > 0) {
-        // Mặc định chọn cây đầu tiên nếu chưa có
+
         setSelectedId(flowerTypes[0].id);
       }
     });

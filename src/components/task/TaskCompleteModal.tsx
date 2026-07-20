@@ -10,7 +10,6 @@ import { COLORS } from '../../constants/colors';
 import { PlantResourceType } from '../../types/plant.type';
 import { takePhotoWithCamera, pickImageFromLibrary } from '../../services/imagePicker.service';
 
-// ── Resource emoji map ────────────────────────────────────────────────────────
 const RESOURCE_EMOJI: Record<string, string> = {
   WATER: '💧', SUNLIGHT: '☀️', FERTILIZER: '🌿',
   AIR: '🌬️', LOVE: '💚', DEW: '✨',
@@ -19,7 +18,7 @@ const RESOURCE_LABEL: Record<string, string> = {
   WATER: 'Nước', SUNLIGHT: 'Ánh sáng', FERTILIZER: 'Phân bón',
   AIR: 'Không khí', LOVE: 'Yêu thương', DEW: 'Sương mai',
 };
-// ── Reward messages ───────────────────────────────────────────────────────────
+
 const REWARD_MESSAGES: Record<string, string> = {
   WATER:      'Cây nhận được một giọt nước mát lành từ bạn 💧',
   SUNLIGHT:   'Cây nhận được một chút ánh sáng dịu dàng từ bạn ☀️',
@@ -29,7 +28,6 @@ const REWARD_MESSAGES: Record<string, string> = {
   DEW:        'Cây giữ lại giọt sương dịu dàng của hôm nay 🌿',
 };
 
-// ── Types ─────────────────────────────────────────────────────────────────────
 export interface TaskCompleteResult {
   task: CareTask;
   note?: string;
@@ -38,7 +36,6 @@ export interface TaskCompleteResult {
   visibility?: 'PUBLIC' | 'ANONYMOUS';
 }
 
-/** Dữ liệu bonus share trả về từ caller sau khi API xong */
 export interface ShareBonusInfo {
   resourceType: PlantResourceType;
   bonusAmount: number;
@@ -48,11 +45,10 @@ interface Props {
   task: CareTask | null;
   visible: boolean;
   onClose: () => void;
-  /** Được gọi khi user xác nhận hoàn thành — caller tự gọi API */
+
   onConfirm: (result: TaskCompleteResult) => Promise<ShareBonusInfo | void>;
 }
 
-// ── Component ─────────────────────────────────────────────────────────────────
 export const TaskCompleteModal: React.FC<Props> = ({ task, visible, onClose, onConfirm }) => {
   const [photo, setPhoto] = useState<SelectedImage | null>(null);
   const [note, setNote] = useState('');
@@ -62,10 +58,9 @@ export const TaskCompleteModal: React.FC<Props> = ({ task, visible, onClose, onC
   const scrollRef = useRef<ScrollView>(null);
   const [success, setSuccess] = useState(false);
   const [shareBonus, setShareBonus] = useState<ShareBonusInfo | null>(null);
-  const sharedRef = useRef(false); // Ghi nhớ trạng thái share khi submit
+  const sharedRef = useRef(false);
   const bonusPulse = useRef(new Animated.Value(1)).current;
 
-  // Pulse animation cho bonus badge khi bật share
   const startPulse = useCallback(() => {
     Animated.loop(
       Animated.sequence([
@@ -97,7 +92,7 @@ export const TaskCompleteModal: React.FC<Props> = ({ task, visible, onClose, onC
     const img = await takePhotoWithCamera();
     if (img) {
       setPhoto(img);
-      // Tự động bật share và bắt animation để user thấy bonus
+
       setShare(true);
       setTimeout(() => startPulse(), 300);
     }
@@ -115,7 +110,7 @@ export const TaskCompleteModal: React.FC<Props> = ({ task, visible, onClose, onC
 
   const handleRemovePhoto = () => {
     setPhoto(null);
-    setShare(false); // Rối share khi xóa ảnh vì backend yêu cầu có ảnh
+    setShare(false);
   };
 
   const handleConfirm = async () => {
@@ -139,7 +134,7 @@ export const TaskCompleteModal: React.FC<Props> = ({ task, visible, onClose, onC
       });
       if (bonusResult) setShareBonus(bonusResult);
       setSuccess(true);
-      // Tự đóng sau 2.8 giây (lâu hơn chút để user đọc bonus)
+
       setTimeout(() => {
         reset();
         onClose();
@@ -159,7 +154,6 @@ export const TaskCompleteModal: React.FC<Props> = ({ task, visible, onClose, onC
   const photoRequired = task.verifyType === 'PHOTO_REQUIRED';
   const rewardMsg = REWARD_MESSAGES[task.rewardResource] ?? '';
 
-  // ── Success state ──
   if (success) {
     const didShare = sharedRef.current;
     return (
@@ -174,7 +168,7 @@ export const TaskCompleteModal: React.FC<Props> = ({ task, visible, onClose, onC
                 : rewardMsg
               }
             </Text>
-            {/* Bonus badge khi share thành công */}
+
             {didShare && shareBonus && (
               <View style={styles.bonusBadgeSuccess}>
                 <Text style={styles.bonusBadgeSuccessIcon}>
@@ -203,7 +197,6 @@ export const TaskCompleteModal: React.FC<Props> = ({ task, visible, onClose, onC
     );
   }
 
-  // ── SELF_CONFIRM modal ──
   if (task.verifyType === 'SELF_CONFIRM') {
     return (
       <Modal visible={visible} transparent animationType="slide">
@@ -233,7 +226,6 @@ export const TaskCompleteModal: React.FC<Props> = ({ task, visible, onClose, onC
     );
   }
 
-  // ── PHOTO_REQUIRED / PHOTO_OPTIONAL modal ──
   return (
     <Modal
       visible={visible}
@@ -246,7 +238,7 @@ export const TaskCompleteModal: React.FC<Props> = ({ task, visible, onClose, onC
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 0}
       >
-        {/* Overlay trong suốt phía trên sheet */}
+
         <TouchableOpacity
           style={styles.overlayTop}
           activeOpacity={1}
@@ -256,7 +248,6 @@ export const TaskCompleteModal: React.FC<Props> = ({ task, visible, onClose, onC
         <TouchableOpacity activeOpacity={1} onPress={() => {}}>
           <View style={styles.sheet}>
 
-            {/* ── Scrollable area: header + photo + note ── */}
             <ScrollView
               ref={scrollRef}
               style={styles.scrollArea}
@@ -266,7 +257,7 @@ export const TaskCompleteModal: React.FC<Props> = ({ task, visible, onClose, onC
               bounces={false}
               contentContainerStyle={styles.scrollContent}
             >
-                {/* Header */}
+
                 <Text style={styles.title}>
                   {photoRequired ? 'Lưu lại khoảnh khắc này 📷' : task.title}
                 </Text>
@@ -276,7 +267,6 @@ export const TaskCompleteModal: React.FC<Props> = ({ task, visible, onClose, onC
                     : 'Bạn có muốn thêm một bức ảnh kỷ niệm không?'}
                 </Text>
 
-                {/* Photo preview / picker */}
                 {photo ? (
                   <View style={styles.previewWrap}>
                     <Image source={{ uri: photo.uri }} style={styles.preview} resizeMode="cover" />
@@ -297,7 +287,6 @@ export const TaskCompleteModal: React.FC<Props> = ({ task, visible, onClose, onC
                   </View>
                 )}
 
-                {/* Note input */}
                 <TextInput
                   style={styles.noteInput}
                   placeholder="Viết một dòng ngắn nếu bạn muốn..."
@@ -314,9 +303,8 @@ export const TaskCompleteModal: React.FC<Props> = ({ task, visible, onClose, onC
                 <Text style={styles.noteCount}>{note.length}/300</Text>
             </ScrollView>
 
-            {/* ── Sticky footer: luôn bám dưới, không scroll ── */}
             <View style={styles.stickyFooter}>
-                {/* Toggle chia sẻ Vườn chung — luôn hiển thị */}
+
                 <View style={[styles.shareRow, share && styles.shareRowActive]}>
                   <View style={styles.flex}>
                     <Text style={styles.shareLabel}>Chia sẻ lên Vườn chung 🌻</Text>
@@ -401,9 +389,8 @@ export const TaskCompleteModal: React.FC<Props> = ({ task, visible, onClose, onC
   );
 };
 
-// ── Styles ────────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
-  // Layout wrapper
+
   overlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.45)',
@@ -414,7 +401,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   overlayTop: {
-    flex: 1, // chiếm phần trên (tap để đóng)
+    flex: 1,
   },
   sheet: {
     backgroundColor: COLORS.surface,
@@ -423,7 +410,7 @@ const styles = StyleSheet.create({
     maxHeight: '88%',
   },
   scrollArea: {
-    flexShrink: 1, // co lại khi bàn phím lên
+    flexShrink: 1,
   },
   scrollContent: {
     padding: 24,
@@ -451,7 +438,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 22,
   },
-  // Photo picker
+
   pickerRow: {
     flexDirection: 'row',
     gap: 12,
@@ -469,7 +456,7 @@ const styles = StyleSheet.create({
   },
   pickerIcon: { fontSize: 28 },
   pickerLabel: { fontSize: 13, fontWeight: '600', color: COLORS.text.secondary },
-  // Preview
+
   previewWrap: { borderRadius: 16, overflow: 'hidden' },
   preview: { width: '100%', height: 200 },
   changePhoto: {
@@ -479,7 +466,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   changePhotoText: { color: '#fff', fontSize: 12, fontWeight: '600' },
-  // Note
+
   noteInput: {
     borderWidth: 1.5,
     borderColor: COLORS.border,
@@ -492,7 +479,7 @@ const styles = StyleSheet.create({
     textAlignVertical: 'top',
   },
   noteCount: { fontSize: 11, color: COLORS.text.muted, textAlign: 'right' },
-  // Share
+
   shareRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -510,7 +497,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   shareLabel: { fontSize: 14, fontWeight: '600', color: COLORS.text.primary },
   shareHint: { fontSize: 12, color: COLORS.text.muted, marginTop: 2 },
-  // Share bonus badge (inline)
+
   shareBonusBadge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -526,7 +513,7 @@ const styles = StyleSheet.create({
   },
   shareBonusEmoji: { fontSize: 14 },
   shareBonusText: { fontSize: 12, fontWeight: '700', color: '#E65100' },
-  // Disabled badge (chưa có ảnh)
+
   shareBonusBadgeDisabled: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -541,7 +528,7 @@ const styles = StyleSheet.create({
     borderColor: '#E0E0E0',
   },
   shareBonusTextDisabled: { fontSize: 12, fontWeight: '600', color: '#9E9E9E' },
-  // Buttons
+
   btnPrimary: {
     backgroundColor: COLORS.green.main,
     borderRadius: 14,
@@ -558,9 +545,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   btnGhostText: { color: COLORS.text.muted, fontSize: 14, fontWeight: '500' },
-  // Error
+
   error: { fontSize: 13, color: COLORS.danger, textAlign: 'center' },
-  // Success
+
   successEmoji: { fontSize: 48, textAlign: 'center' },
   successTitle: {
     fontSize: 20, fontWeight: '700',
@@ -570,7 +557,7 @@ const styles = StyleSheet.create({
     fontSize: 14, color: COLORS.text.secondary,
     textAlign: 'center', lineHeight: 22,
   },
-  // Success bonus badge
+
   bonusBadgeSuccess: {
     flexDirection: 'row',
     alignItems: 'center',

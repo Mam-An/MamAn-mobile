@@ -1,24 +1,11 @@
-/**
- * pushNotification.service.ts
- *
- * Guard Expo Go: SDK 53 đã xóa remote push notification khỏi Expo Go.
- * Toàn bộ code expo-notifications được lazy-import và bọc try-catch
- * để app không crash khi chạy bằng Expo Go.
- *
- * Khi dùng Development Build thì hoạt động bình thường.
- */
-
 import { Platform, Alert } from 'react-native';
 import Constants from 'expo-constants';
 import axiosClient from '../api/axiosClient';
 
-// ── Detect Expo Go ─────────────────────────────────────────────────────────────
-// Constants.appOwnership === 'expo' khi chạy trong Expo Go
 const isExpoGo =
   Constants.appOwnership === 'expo' ||
   Constants.executionEnvironment === 'storeClient';
 
-// ── Lazy import expo-notifications (tránh crash khi Expo Go load module) ───────
 async function getNotifications() {
   try {
     return await import('expo-notifications');
@@ -27,7 +14,6 @@ async function getNotifications() {
   }
 }
 
-// ── Setup handler foreground (chỉ chạy trong dev build) ──────────────────────
 if (!isExpoGo) {
   getNotifications().then((N) => {
     if (!N) return;
@@ -42,7 +28,6 @@ if (!isExpoGo) {
   }).catch(() => {});
 }
 
-// ── BƯỚC 1: Xin quyền ngay khi app khởi động ────────────────────────────────
 export async function requestNotificationPermission(): Promise<boolean> {
   if (isExpoGo) {
     console.log('[Push] Expo Go detected — skipping push notification setup.');
@@ -87,7 +72,6 @@ export async function requestNotificationPermission(): Promise<boolean> {
   }
 }
 
-// ── BƯỚC 2: Lấy FCM token + gửi lên server ─────────────────────────────────
 export async function syncPushTokenToServer(): Promise<void> {
   if (isExpoGo) {
     return;
@@ -109,7 +93,6 @@ export async function syncPushTokenToServer(): Promise<void> {
     let token: string | null = null;
     let errorMessage = "";
 
-    // Thử lấy FCM token trực tiếp trước
     try {
       const deviceToken = await N.getDevicePushTokenAsync();
       if (deviceToken?.data) {
@@ -121,7 +104,6 @@ export async function syncPushTokenToServer(): Promise<void> {
       errorMessage += `getDevicePushTokenAsync lỗi: ${fcmErr?.message}\n`;
     }
 
-    // Fallback: dùng Expo push token nếu FCM không lấy được
     if (!token) {
       try {
         const projectId =
@@ -139,18 +121,17 @@ export async function syncPushTokenToServer(): Promise<void> {
       return;
     }
 
-    await axiosClient.post('/notifications/register-token', { 
+    await axiosClient.post('/notifications/register-token', {
       token,
-      platform: Platform.OS 
+      platform: Platform.OS
     });
-    // Bật dòng này nếu muốn popup báo thành công trên màn hình luôn
+
     Alert.alert("Thành công", `Đã lưu token FCM:\n${token.substring(0, 15)}...`);
   } catch (err: any) {
     Alert.alert("Lỗi Server", `Lỗi khi lưu push token lên server:\n${err?.message}`);
   }
 }
 
-// ── Listeners (no-op khi Expo Go) ─────────────────────────────────────────────
 type AnySubscription = { remove: () => void };
 const NOOP_SUB: AnySubscription = { remove: () => {} };
 
@@ -180,7 +161,6 @@ export function addNotificationReceivedListener(
   };
 }
 
-// ── Test local notification ───────────────────────────────────────────────────
 export async function testLocalNotification(): Promise<void> {
   if (isExpoGo) {
     console.log('[Push] Expo Go — local notification test skipped.');

@@ -12,7 +12,7 @@ export const usePlans = () => {
 
 export const useMyCurrentPlan = () => {
   const { isAuthenticated } = useAuth();
-  
+
   return useQuery({
     queryKey: ["my-current-plan"],
     queryFn: planApi.getMyCurrentPlan,

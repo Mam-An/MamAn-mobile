@@ -7,16 +7,10 @@ import { FlowerSpecies } from '../types/harvest.types';
 
 interface FlowerSpeciesCardProps {
   species: FlowerSpecies;
-  isFirst?: boolean;           // Loài đầu tiên = highlight vàng
+  isFirst?: boolean;
   onPress?: (species: FlowerSpecies) => void;
 }
 
-/**
- * Card hiển thị một loài hoa trong bộ sưu tập.
- * - Ảnh hoa (hoặc emoji fallback)
- * - Tên loài, số lần thu hoạch
- * - "Lần đầu" badge nếu chỉ mới có 1 lần
- */
 export const FlowerSpeciesCard: React.FC<FlowerSpeciesCardProps> = ({
   species,
   isFirst = false,
@@ -44,7 +38,7 @@ export const FlowerSpeciesCard: React.FC<FlowerSpeciesCardProps> = ({
       onPress={() => onPress?.(species)}
       activeOpacity={0.85}
     >
-      {/* Ảnh hoặc emoji */}
+
       <View style={styles.imageWrap}>
         {flowerImageUrl ? (
           <Image
@@ -64,7 +58,6 @@ export const FlowerSpeciesCard: React.FC<FlowerSpeciesCardProps> = ({
         )}
       </View>
 
-      {/* Thông tin */}
       <View style={styles.info}>
         <Text style={[styles.name, { color: colors.text }]} numberOfLines={1}>
           {flowerName}
@@ -77,7 +70,6 @@ export const FlowerSpeciesCard: React.FC<FlowerSpeciesCardProps> = ({
         </Text>
       </View>
 
-      {/* Arrow indicator */}
       <Text style={[styles.arrow, { color: colors.textMuted }]}>›</Text>
     </TouchableOpacity>
   );

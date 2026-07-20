@@ -5,7 +5,6 @@ import { CommunityReactionType, CommunityPost } from '../types/community.type';
 
 const QUERY_KEY = ['communityPosts'];
 
-// ── Feed query ─────────────────────────────────────────────────────────────────
 export const useCommunityPosts = (page = 1, limit = 30) => {
   return useQuery({
     queryKey: [...QUERY_KEY, page, limit],
@@ -15,7 +14,6 @@ export const useCommunityPosts = (page = 1, limit = 30) => {
   });
 };
 
-// ── Toggle reaction ────────────────────────────────────────────────────────────
 export const useToggleReaction = () => {
   const qc = useQueryClient();
 
@@ -23,7 +21,6 @@ export const useToggleReaction = () => {
     mutationFn: ({ postId, type }: { postId: string; type: CommunityReactionType }) =>
       communityService.toggleReaction(postId, type),
 
-    // Optimistic update: flip reaction immediately
     onMutate: async ({ postId, type }) => {
       await qc.cancelQueries({ queryKey: QUERY_KEY });
       const snapshot = qc.getQueriesData<any>({ queryKey: QUERY_KEY });
@@ -54,7 +51,6 @@ export const useToggleReaction = () => {
       return { snapshot };
     },
 
-    // Sync với server response
     onSuccess: (serverData, { postId }) => {
       if (!serverData?.reactionCounts) return;
       qc.setQueriesData<any>({ queryKey: QUERY_KEY }, (old: any) => {
@@ -74,7 +70,6 @@ export const useToggleReaction = () => {
       });
     },
 
-    // Rollback on error
     onError: (_err, _vars, ctx: any) => {
       if (ctx?.snapshot) {
         for (const [key, value] of ctx.snapshot) {
@@ -85,7 +80,6 @@ export const useToggleReaction = () => {
   });
 };
 
-// ── Report post ────────────────────────────────────────────────────────────────
 export const useReportPost = () => {
   const qc = useQueryClient();
   return useMutation({
@@ -97,7 +91,6 @@ export const useReportPost = () => {
   });
 };
 
-// ── Delete post ────────────────────────────────────────────────────────────────
 export const useDeletePost = () => {
   const qc = useQueryClient();
   return useMutation({

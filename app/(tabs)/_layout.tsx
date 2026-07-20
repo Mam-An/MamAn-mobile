@@ -8,14 +8,12 @@ import { useAuth } from '../../src/hooks/useAuth';
 import { useTimeTheme } from '../../src/contexts/TimeThemeContext';
 import { LoadingView } from '../../src/components/common/LoadingView';
 
-// ── Emoji icon ────────────────────────────────────────────────────────────────
 function TabIconEmoji({ emoji, focused }: { emoji: string; focused: boolean }) {
   return (
     <Text style={[styles.emoji, focused && styles.emojiActive]}>{emoji}</Text>
   );
 }
 
-// ── Layout ────────────────────────────────────────────────────────────────────
 export default function TabsLayout() {
   const { isAuthenticated, isLoading } = useAuth();
   const { colors, isNight } = useTimeTheme();

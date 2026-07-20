@@ -16,7 +16,7 @@ export const useJournal = () => {
     mutationFn: ({ mood, note }: { mood: MoodType; note: string }) =>
       journalService.createJournal(mood, note),
     onSuccess: (newJournal) => {
-      // Prepend to cache instantly
+
       qc.setQueryData<MoodJournal[]>(['journals'], (prev = []) => [
         newJournal,
         ...prev,

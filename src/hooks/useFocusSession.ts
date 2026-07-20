@@ -7,12 +7,12 @@ interface UseFocusSessionReturn {
   status: FocusSessionStatus;
   remainingSeconds: number;
   completedSeconds: number;
-  progress: number; // 0–1
+  progress: number;
   isMusicOn: boolean;
   startSession: (option: FocusSessionOption, duration: number) => void;
   pauseSession: () => void;
   resumeSession: () => void;
-  /** Kết thúc sớm — tính partial reward nếu >= 50% */
+
   cancelSession: () => void;
   resetSession: () => void;
   toggleMusic: () => void;
@@ -29,7 +29,6 @@ export function useFocusSession(): UseFocusSessionReturn {
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const durationRef = useRef(0);
 
-  /** Xóa interval an toàn */
   const clearTimer = useCallback(() => {
     if (intervalRef.current !== null) {
       clearInterval(intervalRef.current);
@@ -37,7 +36,6 @@ export function useFocusSession(): UseFocusSessionReturn {
     }
   }, []);
 
-  /** Cleanup khi unmount */
   useEffect(() => {
     return () => clearTimer();
   }, [clearTimer]);
@@ -81,7 +79,7 @@ export function useFocusSession(): UseFocusSessionReturn {
   const resumeSession = useCallback(() => {
     setStatus((prev) => {
       if (prev !== 'PAUSED') return prev;
-      
+
       intervalRef.current = setInterval(() => {
         setRemainingSeconds((prevSec) => {
           const next = prevSec - 1;
@@ -96,7 +94,7 @@ export function useFocusSession(): UseFocusSessionReturn {
           return next;
         });
       }, 1000);
-      
+
       return 'RUNNING';
     });
   }, [clearTimer]);

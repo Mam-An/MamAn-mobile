@@ -30,7 +30,7 @@ export const PremiumUpgradeModal: React.FC<PremiumUpgradeModalProps> = ({ visibl
           <TouchableWithoutFeedback>
             <View style={[styles.container, { backgroundColor: colors.surface }]}>
               <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
-              
+
               <View style={styles.companionContainer}>
                 <Companion context={context} />
               </View>

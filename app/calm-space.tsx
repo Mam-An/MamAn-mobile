@@ -46,16 +46,14 @@ export default function CalmSpace() {
   const [pendingDuration, setPendingDuration] = useState<Record<string, number>>({});
   const [showExitModal, setShowExitModal] = useState(false);
 
-  // Tắt nhạc nền ngay khi vào Vườn Yên
   useEffect(() => {
     backgroundMusicControl.pause();
     return () => {
-      // Khi rời khỏi màn hình mà không đang phát calm music, khôi phục nhạc nền
+
       backgroundMusicControl.resume();
     };
   }, []);
 
-  // ── Reward ──────────────────────────────────────────────────────────────────
   const actualReward = useCallback(() => {
     if (!selectedOption) return { amount: 0, growth: 0 };
     const minDuration = selectedOption.durations[0] || 60;
@@ -75,9 +73,8 @@ export default function CalmSpace() {
       const { amount } = actualReward();
       if (selectedOption && amount > 0) addResource(selectedOption.rewardResource, amount);
     }
-  }, [status]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [status]);
 
-  // Dừng nhạc khi session kết thúc
   useEffect(() => {
     if (status === 'COMPLETED' || status === 'CANCELLED') stopAndClear();
   }, [status, stopAndClear]);
@@ -85,7 +82,6 @@ export default function CalmSpace() {
   const statusRef = useRef(status);
   statusRef.current = status;
 
-  // Ref lưu các hàm mới nhất để useFocusEffect dùng mà không cần re-create
   const pauseRef = useRef(pauseSession);
   const selectTrackRef = useRef(selectTrack);
   const startSessionRef = useRef(startSession);
@@ -96,7 +92,7 @@ export default function CalmSpace() {
   useEffect(() => { selectZenPlantRef.current = selectZenPlant; }, [selectZenPlant]);
 
   useFocusEffect(useCallback(() => {
-    // Khi quay lại từ music-select: kiểm tra session đã xác nhận chưa
+
     const session = calmSessionStore.get();
     if (session?.confirmed) {
       if (session.isUpdateOnly) {
@@ -111,22 +107,21 @@ export default function CalmSpace() {
         calmSessionStore.clear();
       }
     } else if (session?.isUpdateOnly) {
-      // Người dùng vào đổi nhạc nhưng bấm back không xác nhận -> xóa store
+
       calmSessionStore.clear();
     }
 
     return () => {
-      // Chỉ pause khi THẬT SỰ rời khỏi màn hình (không phải khi deps thay đổi)
+
       if (statusRef.current === 'RUNNING') pauseRef.current();
     };
-  // deps rỗng: effect chỉ setup 1 lần, cleanup chỉ fire khi unfocus thật
+
   }, []));
 
-  // ── Handlers ─────────────────────────────────────────────────────────────
   const handleStart = (option: FocusSessionOption) => {
     const duration = pendingDuration[option.type] ?? option.durations[0]!;
     calmSessionStore.setPending(option, duration);
-    // Đi qua zen-setup (chọn cây) trước, sau đó zen-setup → music-select
+
     router.push('/zen-setup' as any);
   };
 
@@ -146,7 +141,6 @@ export default function CalmSpace() {
   const reward = actualReward();
   const nightIntensity = selectedOption?.type === 'STUDY' ? 'low' : 'normal';
 
-  // ── Step 2: Timer screen ──────────────────────────────────────────────────
   if (isRunning) {
     return (
       <ThemedScreen showNightEffects nightEffectIntensity={nightIntensity} avoidKeyboard={false} forceNightMode={true}>
@@ -178,7 +172,6 @@ export default function CalmSpace() {
           />
         </View>
 
-        {/* Mini Music Bar */}
         {selectedTrack && (
           <View style={[styles.musicBar, { backgroundColor: colors.surfaceSoft, borderColor: colors.border }]}>
             <TouchableOpacity style={styles.musicBarRow} onPress={togglePlayPause} activeOpacity={0.8}>
@@ -229,7 +222,6 @@ export default function CalmSpace() {
     );
   }
 
-  // ── Step 1: Chọn chế độ ──────────────────────────────────────────────────
   return (
     <ThemedScreen showNightEffects nightEffectIntensity="normal" forceNightMode={true}>
       <StatusBar barStyle="light-content" />
@@ -249,11 +241,10 @@ export default function CalmSpace() {
           Thở, thư giãn hoặc học cùng Mầm An.{'\n'}Cây sẽ lớn lên theo từng phút bạn dành cho bản thân.
         </Text>
 
-        {/* Cây đang chọn */}
         <TouchableOpacity
           style={[styles.zenPlantSelector, { backgroundColor: colors.surfaceSoft, borderColor: colors.border }]}
           onPress={() => {
-            // Cho phép đổi cây ngay ở đây mà không cần bắt đầu session
+
             router.push('/zen-setup' as any);
           }}
           activeOpacity={0.75}

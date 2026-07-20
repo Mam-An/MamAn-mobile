@@ -29,7 +29,7 @@ export const AchievementCard: React.FC<Props> = ({ achievement }) => {
       <AchievementBadge emoji={emoji} unlocked={unlocked} size={52} />
 
       <View style={styles.content}>
-        {/* Title + pill */}
+
         <View style={styles.titleRow}>
           <Text style={[styles.title, { color: unlocked ? colors.text : colors.textMuted }]}>
             {title}
@@ -41,12 +41,10 @@ export const AchievementCard: React.FC<Props> = ({ achievement }) => {
           )}
         </View>
 
-        {/* Description or requirement */}
         <Text style={[styles.description, { color: colors.textMuted }]} numberOfLines={2}>
           {unlocked ? description : requirement}
         </Text>
 
-        {/* Progress bar — chỉ hiện khi chưa mở khóa */}
         {!unlocked && (
           <View style={styles.progressWrap}>
             <View style={[styles.progressBg, { backgroundColor: COLORS.green[100] }]}>

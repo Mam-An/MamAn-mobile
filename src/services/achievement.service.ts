@@ -37,20 +37,18 @@ export interface ProgressRefreshResponse {
 }
 
 export const achievementApi = {
-  /** GET /achievements/me — lấy achievements + tiến trình của user */
+
   getMyAchievements: async (): Promise<AchievementsResponse> => {
     const res = await axiosClient.get<AchievementsResponse>('/achievements/me');
     return res.data;
   },
 
-  /** POST /achievements/progress — trigger server recalculate */
   refreshProgress: async (): Promise<ProgressRefreshResponse> => {
     const res = await axiosClient.post<ProgressRefreshResponse>('/achievements/progress');
     return res.data;
   },
 };
 
-/** Map API item → internal Achievement type */
 export function mapApiToAchievement(item: AchievementApiItem): Achievement {
   return {
     id: item.id,

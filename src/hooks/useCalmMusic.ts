@@ -26,7 +26,6 @@ export function useCalmMusic(): UseCalmMusicReturn {
   const selectedRef = useRef<CalmMusicTrack | null>(null);
   const isPlayingCalmMusic = useRef(false);
 
-  // Load tracks
   useEffect(() => {
     setIsLoadingTracks(true);
     fetchCalmMusicTracks()
@@ -35,12 +34,11 @@ export function useCalmMusic(): UseCalmMusicReturn {
       .finally(() => setIsLoadingTracks(false));
   }, []);
 
-  // Khi track thay đổi → load + phát, kiểm soát nhạc nền
   useEffect(() => {
     selectedRef.current = selectedTrack;
 
     if (!selectedTrack) {
-      // Không còn calm music → khôi phục nhạc nền
+
       try { player.pause(); } catch {}
       if (isPlayingCalmMusic.current) {
         isPlayingCalmMusic.current = false;
@@ -49,22 +47,20 @@ export function useCalmMusic(): UseCalmMusicReturn {
       return;
     }
 
-    // Có track → pause nhạc nền, phát calm music
     if (!isPlayingCalmMusic.current) {
       isPlayingCalmMusic.current = true;
       backgroundMusicControl.pause();
     }
 
-    // Dùng đúng tham số playsInSilentMode (không phải playsInSilentModeIOS)
     setAudioModeAsync({ playsInSilentMode: true, staysActiveInBackground: false })
       .catch(() => {});
 
     const load = async () => {
       try {
         player.replace({ uri: selectedTrack.publicUrl });
-        // Chờ source load (tương tự _layout.tsx pattern)
+
         await new Promise(res => setTimeout(res, 250));
-        // Race condition guard
+
         if (selectedRef.current?.id !== selectedTrack.id) return;
         player.loop = true;
         player.volume = volume;
@@ -75,10 +71,9 @@ export function useCalmMusic(): UseCalmMusicReturn {
     };
 
     load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+
   }, [selectedTrack]);
 
-  // Cleanup: khôi phục nhạc nền khi unmount
   useEffect(() => {
     return () => {
       if (isPlayingCalmMusic.current) {
@@ -87,7 +82,7 @@ export function useCalmMusic(): UseCalmMusicReturn {
         backgroundMusicControl.resume();
       }
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+
   }, []);
 
   const selectTrack = useCallback((track: CalmMusicTrack | null) => {

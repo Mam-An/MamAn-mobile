@@ -18,7 +18,7 @@ export function PlantReactionBadge({ plantId }: { plantId: string }) {
   const { colors } = useTimeTheme();
   const [myReaction, setMyReaction] = useState<string | null>(null);
   const [reactions, setReactions] = useState<Record<string, number>>({});
-  
+
   React.useEffect(() => {
     plantFeedbackApi.getReactions(plantId).then((res) => {
       setReactions(res.data);
@@ -52,10 +52,10 @@ export function PlantReactionBadge({ plantId }: { plantId: string }) {
       onPress={handleReact}
       activeOpacity={0.8}
     >
-      <Heart 
-        size={18} 
-        color={myReaction === '❤️' ? '#EF4444' : '#4B5563'} 
-        fill={myReaction === '❤️' ? '#EF4444' : 'transparent'} 
+      <Heart
+        size={18}
+        color={myReaction === '❤️' ? '#EF4444' : '#4B5563'}
+        fill={myReaction === '❤️' ? '#EF4444' : 'transparent'}
       />
       {!!reactions['❤️'] && (
         <Text style={[styles.floatingActionCount, { color: myReaction === '❤️' ? '#EF4444' : '#4B5563' }]}>
@@ -78,7 +78,6 @@ export function PlantFeedbackSection({ plantId, updateDate }: Props) {
   const [deletingCommentId, setDeletingCommentId] = useState<string | null>(null);
   const [isDeleting, setIsDeleting]   = useState(false);
 
-  // Load on mount (lazy)
   const loadData = useCallback(async () => {
     if (loaded) return;
     setIsLoading(true);
@@ -87,7 +86,7 @@ export function PlantFeedbackSection({ plantId, updateDate }: Props) {
       setComments(commentRes.data);
       setLoaded(true);
     } catch {
-      // ignore
+
     } finally {
       setIsLoading(false);
     }
@@ -95,7 +94,6 @@ export function PlantFeedbackSection({ plantId, updateDate }: Props) {
 
   React.useEffect(() => { loadData(); }, [loadData]);
 
-  // ── Comment ─────────────────────────────────────────────────────────────
   const handleSendComment = async () => {
     const text = commentText.trim();
     if (!text) return;
@@ -108,7 +106,7 @@ export function PlantFeedbackSection({ plantId, updateDate }: Props) {
       setComments((prev) => [res.data, ...prev]);
       setCommentText('');
     } catch {
-      // fallback
+
     } finally {
       setIsSending(false);
     }
@@ -122,7 +120,7 @@ export function PlantFeedbackSection({ plantId, updateDate }: Props) {
       setComments((prev) => prev.filter((c) => c.id !== deletingCommentId));
       setDeletingCommentId(null);
     } catch {
-      // fallback
+
     } finally {
       setIsDeleting(false);
     }
@@ -142,7 +140,7 @@ export function PlantFeedbackSection({ plantId, updateDate }: Props) {
 
   return (
     <View style={styles.container}>
-      {/* ── Comment Input (Only if haven't commented on this update) ── */}
+
       {!hasCommentedOnLatestUpdate && (
         <View style={[styles.inputRow, { borderColor: colors.border, backgroundColor: colors.background }]}>
           <TextInput
@@ -170,7 +168,6 @@ export function PlantFeedbackSection({ plantId, updateDate }: Props) {
         </View>
       )}
 
-      {/* ── Comment List ── */}
       {comments.length > 0 && (
         <View style={styles.commentList}>
           {comments.slice(0, 5).map((c) => (
@@ -199,7 +196,6 @@ export function PlantFeedbackSection({ plantId, updateDate }: Props) {
         </View>
       )}
 
-      {/* ── Mascot Delete Modal ── */}
       <Modal
         transparent
         visible={!!deletingCommentId}
@@ -310,7 +306,6 @@ const styles = StyleSheet.create({
   commentTime: { fontSize: 11 },
   moreText: { fontSize: 12, textAlign: 'center', marginTop: 4 },
 
-  // Modal
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.4)',
