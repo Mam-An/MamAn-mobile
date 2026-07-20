@@ -7,6 +7,7 @@ import { COLORS } from '../../src/constants/colors';
 import { useAuth } from '../../src/hooks/useAuth';
 import { useTimeTheme } from '../../src/contexts/TimeThemeContext';
 import { LoadingView } from '../../src/components/common/LoadingView';
+import { useTranslation } from 'react-i18next';
 
 function TabIconEmoji({ emoji, focused }: { emoji: string; focused: boolean }) {
   return (
@@ -18,6 +19,7 @@ export default function TabsLayout() {
   const { isAuthenticated, isLoading } = useAuth();
   const { colors, isNight } = useTimeTheme();
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
 
   if (isLoading) return <LoadingView />;
   if (!isAuthenticated) return <Redirect href="/login" />;
@@ -46,7 +48,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="home"
         options={{
-          title: 'Vườn',
+          title: t('tabs.home'),
           tabBarIcon: ({ focused }) => (
             <Image
               source={require('../../assets/image1.png')}
@@ -61,7 +63,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="tasks"
         options={{
-          title: 'Nhiệm vụ',
+          title: t('tabs.tasks'),
           tabBarIcon: ({ focused }) => (
             <Image
               source={require('../../assets/task.png')}
@@ -76,7 +78,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="timeline"
         options={{
-          title: 'Cây thật',
+          title: t('tabs.realPlant'),
           tabBarIcon: ({ focused }) => (
             <TabIconEmoji emoji="📸" focused={focused} />
           ),
@@ -85,7 +87,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="community"
         options={{
-          title: 'Chia sẻ',
+          title: t('tabs.community'),
           tabBarIcon: ({ focused }) => (
             <TabIconEmoji emoji="🌻" focused={focused} />
           ),
@@ -94,7 +96,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="journal"
         options={{
-          title: 'Nhật ký',
+          title: t('tabs.journal'),
           tabBarIcon: ({ focused }) => (
             <Image
               source={require('../../assets/diary.png')}
@@ -109,7 +111,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          title: 'Hồ sơ',
+          title: t('tabs.profile'),
           tabBarIcon: ({ focused }) => (
             <Image
               source={require('../../assets/profile.png')}

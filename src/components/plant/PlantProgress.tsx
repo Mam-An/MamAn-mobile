@@ -6,6 +6,7 @@ import { PLANT_STAGES } from '../../constants/plantStages';
 import { COLORS } from '../../constants/colors';
 import { StageProgress } from '../../hooks/usePlant';
 import { useTimeTheme } from '../../contexts/TimeThemeContext';
+import { useTranslation } from 'react-i18next';
 
 interface PlantProgressProps {
   stage: PlantStatus;
@@ -21,21 +22,22 @@ export const PlantProgress: React.FC<PlantProgressProps> = ({
   if (!stageProgress) return null;
 
   const { colors } = useTimeTheme();
+  const { t } = useTranslation();
   const stageInfo = PLANT_STAGES[stage];
   const { pct, daysLeft, daysInStage, daysTotal, nextStage } = stageProgress;
 
-  const nextLabel = nextStage ? PLANT_STAGES[nextStage]?.label : null;
+  const nextLabel = nextStage ? t(`stages.${nextStage}.label`) : null;
 
   const getMessage = (): string => {
-    if (daysTotal === 0) return 'Cây đang phát triển theo nhịp riêng của mình 🌸';
-    if (stage === 'SEED') return 'Cây vừa được gieo. Cho cây một chút nước hôm nay nhé 🌱';
-    if (stage === 'SPROUT') return 'Mầm nhú lên rồi! Cây cần nhiều nắng hơn 🌿';
-    if (stage === 'GROWING') return 'Cây đang lớn dần. Tiếp tục chăm sóc nhé 💪';
+    if (daysTotal === 0) return t('plantProgress.msgOwnPace');
+    if (stage === 'SEED') return t('plantProgress.msgSeed');
+    if (stage === 'SPROUT') return t('plantProgress.msgSprout');
+    if (stage === 'GROWING') return t('plantProgress.msgGrowing');
     if (stage === 'BUDDING') {
-      if (daysLeft <= 2) return 'Sắp có nụ rồi! Thêm chút tình yêu thương nào 💚';
-      return 'Cây sắp ra nụ. Hãy chăm chút hơn nhé 🌼';
+      if (daysLeft <= 2) return t('plantProgress.msgBuddingSoon');
+      return t('plantProgress.msgBudding');
     }
-    if (stage === 'BLOOMING') return 'Cây đang nở hoa! Bạn đã làm tốt lắm 🌸';
+    if (stage === 'BLOOMING') return t('plantProgress.msgBlooming');
     return '';
   };
 
@@ -45,11 +47,11 @@ export const PlantProgress: React.FC<PlantProgressProps> = ({
 
         <View style={styles.row}>
           <View style={[styles.stageBadge, { backgroundColor: colors.primarySoft }]}>
-            <Text style={[styles.stageLabel, { color: colors.primary }]}>{stageInfo?.label ?? stage}</Text>
+            <Text style={[styles.stageLabel, { color: colors.primary }]}>{t(`stages.${stage}.label`)}</Text>
           </View>
           {daysTotal > 0 && nextLabel && (
             <Text style={[styles.daysText, { color: colors.textMuted }]}>
-              {daysLeft > 0 ? `Còn ${daysLeft} ngày đến ${nextLabel}` : 'Sắp lên giai đoạn mới ✨'}
+              {daysLeft > 0 ? t('plantProgress.daysLeft', { days: daysLeft, nextStage: nextLabel }) : t('plantProgress.soon')}
             </Text>
           )}
         </View>
@@ -60,7 +62,7 @@ export const PlantProgress: React.FC<PlantProgressProps> = ({
         </View>
 
         {/* Phần trăm */}
-        <Text style={[styles.pctLabel, { color: colors.text }]}>Progress {Math.round(pct)}%</Text>
+        <Text style={[styles.pctLabel, { color: colors.text }]}>{t('plantProgress.progress', { pct: Math.round(pct) })}</Text>
       </View>
 
       <View style={[styles.divider, { backgroundColor: colors.border }]} />
@@ -68,7 +70,7 @@ export const PlantProgress: React.FC<PlantProgressProps> = ({
       <View style={styles.secondarySection}>
         {/* Điểm tích lũy */}
         {growthPoint !== undefined && (
-          <Text style={[styles.growthPts, { color: colors.textMuted }]}>🌿 {growthPoint} điểm tích lũy</Text>
+          <Text style={[styles.growthPts, { color: colors.textMuted }]}>{t('plantProgress.growthPts', { pts: growthPoint })}</Text>
         )}
         {/* Thông điệp */}
         <Text style={[styles.message, { color: colors.textMuted }]}>{getMessage()}</Text>

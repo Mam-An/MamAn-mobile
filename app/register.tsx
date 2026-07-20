@@ -7,9 +7,11 @@ import { AppInput } from '../src/components/common/AppInput';
 import { AppButton } from '../src/components/common/AppButton';
 import { useAuth } from '../src/hooks/useAuth';
 import { COLORS } from '../src/constants/colors';
+import { useTranslation } from 'react-i18next';
 
 export default function Register() {
   const { register } = useAuth();
+  const { t } = useTranslation();
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -28,13 +30,13 @@ export default function Register() {
   const validate = (): boolean => {
     const e: typeof errors = {};
     if (!fullName.trim() || fullName.trim().length < 2)
-      e.fullName = 'Tên phải có ít nhất 2 ký tự';
+      e.fullName = t('auth.fullNameMin');
     if (!email.trim() || !email.includes('@'))
-      e.email = 'Email không hợp lệ';
+      e.email = t('auth.emailInvalid');
     if (!password || password.length < 6)
-      e.password = 'Mật khẩu tối thiểu 6 ký tự';
+      e.password = t('auth.passwordMin');
     if (password !== confirmPassword)
-      e.confirmPassword = 'Mật khẩu xác nhận không khớp';
+      e.confirmPassword = t('auth.confirmPasswordMismatch');
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -47,7 +49,7 @@ export default function Register() {
       await register(fullName.trim(), email.trim(), password);
       router.replace('/(tabs)/home');
     } catch (err: any) {
-      const msg = err.response?.data?.message || err.response?.data?.error || err.message || 'Đăng ký thất bại, vui lòng thử lại.';
+      const msg = err.response?.data?.message || err.response?.data?.error || err.message || t('auth.registerFailed');
       setErrors({ general: msg });
     } finally {
       setLoading(false);
@@ -59,22 +61,22 @@ export default function Register() {
 
       <View style={styles.header}>
         <Image source={require('../assets/image1.png')} style={{ width: 80, height: 80, borderRadius: 40, marginBottom: 12 }} />
-        <Text style={styles.appName}>Garden Mobile</Text>
-        <Text style={styles.subtitle}>Bắt đầu hành trình{'\n'}của bạn hôm nay.</Text>
+        <Text style={styles.appName}>{t('auth.registerTitle')}</Text>
+        <Text style={styles.subtitle}>{t('auth.registerSlogan')}</Text>
       </View>
 
       <View style={styles.form}>
         <AppInput
-          label="Tên của bạn"
-          placeholder="Nguyễn Văn A"
+          label={t('auth.fullName')}
+          placeholder={t('auth.fullNamePlaceholder')}
           value={fullName}
           onChangeText={setFullName}
           autoComplete="name"
           error={errors.fullName}
         />
         <AppInput
-          label="Email"
-          placeholder="email@example.com"
+          label={t('auth.email')}
+          placeholder={t('auth.emailPlaceholder')}
           value={email}
           onChangeText={setEmail}
           keyboardType="email-address"
@@ -82,8 +84,8 @@ export default function Register() {
           error={errors.email}
         />
         <AppInput
-          label="Mật khẩu"
-          placeholder="Ít nhất 6 ký tự"
+          label={t('auth.password')}
+          placeholder={t('auth.passwordMin')}
           value={password}
           onChangeText={setPassword}
           secureTextEntry={!showPassword}
@@ -95,8 +97,8 @@ export default function Register() {
           }
         />
         <AppInput
-          label="Xác nhận mật khẩu"
-          placeholder="Nhập lại mật khẩu"
+          label={t('auth.confirmPassword')}
+          placeholder={t('auth.confirmPasswordPlaceholder')}
           value={confirmPassword}
           onChangeText={setConfirmPassword}
           secureTextEntry={!showPassword}
@@ -110,7 +112,7 @@ export default function Register() {
         ) : null}
 
         <AppButton
-          title="Tạo tài khoản"
+          title={t('auth.createAccount')}
           onPress={handleRegister}
           loading={loading}
           style={styles.registerBtn}
@@ -118,9 +120,9 @@ export default function Register() {
       </View>
 
       <View style={styles.footer}>
-        <Text style={styles.footerText}>Đã có tài khoản? </Text>
+        <Text style={styles.footerText}>{t('auth.hasAccount')}</Text>
         <TouchableOpacity onPress={() => router.push('/login')}>
-          <Text style={styles.footerLink}>Đăng nhập</Text>
+          <Text style={styles.footerLink}>{t('auth.loginLink')}</Text>
         </TouchableOpacity>
       </View>
     </Screen>

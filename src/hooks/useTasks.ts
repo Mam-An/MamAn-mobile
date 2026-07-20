@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { taskService, CompleteTaskResponse } from '../services/task.service';
 import { CareTask, SelectedImage } from '../types/task.type';
 import { ShareBonusInfo } from '../components/task/TaskCompleteModal';
+import i18n from '../i18n';
 
 export const useTasks = () => {
   const qc = useQueryClient();
@@ -34,7 +35,7 @@ export const useTasks = () => {
       if (processingIds.current.has(task.id)) return null;
 
       if (task.verifyType === 'PHOTO_REQUIRED' && !photo) {
-        throw new Error('Nhiệm vụ này cần một bức ảnh để hoàn thành.');
+        throw new Error(i18n.t('tasks.photoRequiredError'));
       }
 
       processingIds.current.add(task.id);

@@ -9,6 +9,7 @@ import {
 import { MoodType } from '../../types/journal.type';
 import { MOOD_OPTIONS } from '../../constants/moods';
 import { COLORS } from '../../constants/colors';
+import { useTranslation } from 'react-i18next';
 
 interface MoodSelectorProps {
   selectedMood?: MoodType;
@@ -20,6 +21,7 @@ export const MoodSelector: React.FC<MoodSelectorProps> = ({
   onSelect,
 }) => {
   const [loadedIcons, setLoadedIcons] = React.useState<Record<string, boolean>>({});
+  const { t } = useTranslation();
 
   return (
     <View style={styles.grid}>
@@ -63,7 +65,7 @@ export const MoodSelector: React.FC<MoodSelectorProps> = ({
                 { opacity: loadedIcons[option.value] ? 1 : 0 }
               ]}
             >
-              {option.label}
+              {t(`journal.moods.${option.value.toLowerCase()}`)}
             </Text>
           </TouchableOpacity>
         );

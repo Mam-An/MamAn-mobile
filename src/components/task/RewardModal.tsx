@@ -6,6 +6,8 @@ import { AppText as Text } from '../common/AppText';
 import { RESOURCES } from '../../constants/resources';
 import { PlantResourceType } from '../../types/plant.type';
 
+import { useTranslation } from 'react-i18next';
+
 const RESOURCE_IMAGE: Partial<Record<PlantResourceType, any>> = {
   FERTILIZER: require('../../../assets/phan_bon.png'),
   DEW: require('../../../assets/suong_mai.png'),
@@ -16,80 +18,11 @@ const RESOURCE_EMOJI: Record<string, string> = {
   AIR: '🌬️', LOVE: '💚', DEW: '✨',
 };
 
-const WATER_THANKS = [
-  "Cảm ơn bạn đã tưới nước cho mình, hôm nay mình thấy dễ chịu hơn nhiều rồi 💧",
-  "Một chút nước từ bạn làm mình tỉnh táo hơn hẳn đó 🌱",
-  "Mình nhận được nước rồi nè, cảm ơn bạn đã nhớ đến mình 💚",
-  "Nhờ bạn tưới nước, mình có thêm sức để lớn lên từng chút một.",
-  "Giọt nước hôm nay thật mát lành, cảm ơn bạn nhé 💧",
-  "Bạn vừa cho mình một chút dịu mát, mình vui lắm.",
-  "Cảm ơn bạn, mình sẽ dùng giọt nước này để lớn thêm một chút.",
-  "Nước đã tới rồi, hôm nay mình thấy được chăm sóc nhiều hơn 🌿",
-];
-const SUNLIGHT_THANKS = [
-  "Cảm ơn bạn đã mang ánh sáng đến cho mình, mình thấy ấm áp hơn rồi ☀️",
-  "Một chút ánh sáng hôm nay làm mình muốn vươn cao hơn.",
-  "Nhờ ánh sáng của bạn, khu vườn nhỏ sáng lên một chút rồi đó 🌼",
-  "Mình nhận được nắng rồi, cảm ơn bạn đã tiếp thêm năng lượng cho mình.",
-  "Ánh sáng này dịu quá, mình sẽ lớn lên thật chậm rãi cùng bạn.",
-  "Cảm ơn bạn, hôm nay mình thấy có thêm hy vọng để nở hoa.",
-  "Bạn vừa gửi cho mình một tia nắng nhỏ, mình quý lắm ☀️",
-  "Mình sẽ giữ lại ánh sáng này cho hành trình hôm nay nhé.",
-];
-const FERTILIZER_THANKS = [
-  "Cảm ơn bạn đã bón phân cho mình, mình có thêm dinh dưỡng rồi 🌱",
-  "Mình nhận được phân bón rồi nè, rễ của mình sẽ khỏe hơn từng chút.",
-  "Nhờ bạn chăm sóc, mình có thêm sức để phát triển mạnh mẽ hơn.",
-  "Một chút phân bón hôm nay giúp mình lớn lên vững vàng hơn.",
-  "Cảm ơn bạn, mình sẽ dùng nguồn dinh dưỡng này thật tốt.",
-  "Bạn vừa tiếp thêm cho mình một nền tảng thật ấm áp để lớn lên.",
-  "Mình thấy khỏe hơn rồi, cảm ơn bạn đã chăm mình kỹ như vậy.",
-  "Phân bón đã tới rồi, mình sẽ cố gắng ra thêm lá mới nhé 🌿",
-];
-const AIR_THANKS = [
-  "Cảm ơn bạn đã mang không khí trong lành đến cho mình 🍃",
-  "Một làn gió nhẹ làm mình thấy dễ thở hơn rồi.",
-  "Mình nhận được không khí rồi, hôm nay mọi thứ nhẹ nhàng hơn một chút.",
-  "Nhờ bạn, mình có thêm một khoảng thở thật dịu.",
-  "Không khí này trong lành quá, cảm ơn bạn đã chia sẻ với mình.",
-  "Mình sẽ hít thở thật chậm cùng bạn nhé 🍃",
-  "Bạn vừa gửi cho mình một làn gió nhỏ, mình thấy bình yên hơn.",
-  "Cảm ơn bạn, mình thấy khu vườn hôm nay thoáng đãng hơn rồi.",
-];
-const LOVE_THANKS = [
-  "Cảm ơn bạn đã gửi yêu thương cho mình, mình thấy ấm lòng lắm 💚",
-  "Mình nhận được yêu thương rồi nè, hôm nay mình vui hơn một chút.",
-  "Một chút yêu thương từ bạn làm mình muốn nở hoa thật đẹp.",
-  "Cảm ơn bạn đã dịu dàng với mình và với chính bạn hôm nay.",
-  "Yêu thương này quý lắm, mình sẽ giữ thật kỹ trong khu vườn nhỏ.",
-  "Nhờ bạn, mình thấy mình không lớn lên một mình nữa.",
-  "Bạn vừa gửi cho mình một điều rất ấm áp, cảm ơn bạn nhé.",
-  "Mình nhận được trái tim nhỏ của bạn rồi, hôm nay thật đáng nhớ 💚",
-];
-const DEW_THANKS = [
-  "Cảm ơn bạn đã gửi giọt sương mai cho mình, thật dịu dàng quá 🌿",
-  "Một chút sương mai làm mình thấy ngày mới nhẹ hơn nhiều.",
-  "Mình nhận được sương rồi nè, cảm xúc của bạn cũng được mình trân trọng.",
-  "Giọt sương hôm nay trong veo quá, cảm ơn bạn đã chia sẻ với mình.",
-  "Cảm ơn bạn, mình sẽ giữ giọt sương này như một điều nhỏ bình yên.",
-  "Sương mai đã chạm vào lá rồi, mình thấy mát lành hơn.",
-  "Bạn vừa cho mình một khoảnh khắc thật nhẹ, mình biết ơn lắm.",
-  "Mình nhận được giọt sương từ bạn rồi, hôm nay cứ chậm rãi thôi nhé.",
-];
-
-const THANK_YOU_POOL: Record<PlantResourceType, { title: string; messages: string[] }> = {
-  WATER: { title: 'Cây cảm ơn bạn! 💧', messages: WATER_THANKS },
-  SUNLIGHT: { title: 'Cây tắm nắng rồi! ☀️', messages: SUNLIGHT_THANKS },
-  FERTILIZER: { title: 'Cây được bổ sung dinh dưỡng! 🌿', messages: FERTILIZER_THANKS },
-  AIR: { title: 'Cây thở dễ hơn rồi! 🌬️', messages: AIR_THANKS },
-  LOVE: { title: 'Cây nhận được tình yêu! 💚', messages: LOVE_THANKS },
-  DEW: { title: 'Sương mai tươi mát! ✨', messages: DEW_THANKS },
-};
-
-const pickThankYou = (resource: PlantResourceType): { title: string; message: string } => {
-  const pool = THANK_YOU_POOL[resource];
-  const message = pool.messages[Math.floor(Math.random() * pool.messages.length)]!;
-  return { title: pool.title, message };
+const pickThankYou = (resource: PlantResourceType, t: any): { title: string; message: string } => {
+  const poolTitle = t(`reward.${resource}.title`);
+  const poolMessages = t(`reward.${resource}.messages`, { returnObjects: true }) as string[];
+  const message = poolMessages[Math.floor(Math.random() * poolMessages.length)]!;
+  return { title: poolTitle, message };
 };
 
 const CONFETTI_COLORS = ['#A8D5BA', '#B5E3C4', '#FFE0A3', '#D4EDDA', '#C3E6CB', '#FFF3CD', '#D1ECF1', '#BEE5EB'];
@@ -188,6 +121,7 @@ interface RewardModalProps {
 export const RewardModal: React.FC<RewardModalProps> = ({
   visible, resourceType, resourceAmount, onClose,
 }) => {
+  const { t } = useTranslation();
   const cardScale = useRef(new Animated.Value(0)).current;
   const cardOpacity = useRef(new Animated.Value(0)).current;
   const charBounce = useRef(new Animated.Value(0)).current;
@@ -200,7 +134,7 @@ export const RewardModal: React.FC<RewardModalProps> = ({
   const resource = RESOURCES[resourceType];
   const image = RESOURCE_IMAGE[resourceType];
   const emoji = RESOURCE_EMOJI[resourceType] ?? '🎁';
-  const thankYou = pickThankYou(resourceType);
+  const thankYou = pickThankYou(resourceType, t);
 
   useEffect(() => {
     if (visible) {
@@ -346,11 +280,11 @@ export const RewardModal: React.FC<RewardModalProps> = ({
 
               <View style={[styles.amountPill, { backgroundColor: resource.color + '18', borderColor: resource.color + '60' }]}>
                 <RNText style={[styles.amountText, { color: resource.color }]}>
-                  +{resourceAmount} {resource.label}
+                  +{resourceAmount} {t(`resources.${resourceType}`)}
                 </RNText>
               </View>
 
-              <Text style={styles.tapClose}>Nhấn bất kỳ đâu để tiếp tục</Text>
+              <Text style={styles.tapClose}>{t('reward.tapClose')}</Text>
             </Animated.View>
           </TouchableWithoutFeedback>
         </View>

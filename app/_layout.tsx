@@ -1,3 +1,4 @@
+import '../src/i18n';
 import React, { useEffect } from 'react';
 import { AppState, Platform } from 'react-native';
 import { Stack } from 'expo-router';
@@ -6,11 +7,13 @@ import { QueryClient, QueryClientProvider, focusManager } from '@tanstack/react-
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider } from '../src/contexts/AuthContext';
 import { TimeThemeProvider } from '../src/contexts/TimeThemeContext';
+import { LanguageProvider } from '../src/contexts/LanguageContext';
 import { useAudioPlayer, setAudioModeAsync } from 'expo-audio';
 import { requestNotificationPermission } from '../src/services/pushNotification.service';
 import * as Updates from 'expo-updates';
 import * as NavigationBar from 'expo-navigation-bar';
 import { backgroundMusicControl } from '../src/utils/backgroundMusicControl';
+import { useTranslation } from 'react-i18next';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -51,10 +54,7 @@ export default function RootLayout() {
   useEffect(() => {
     if (Platform.OS === 'android') {
       if (NavigationBar && typeof NavigationBar.setVisibilityAsync === 'function') {
-        NavigationBar.setVisibilityAsync('hidden').catch(() => {});
-      }
-      if (NavigationBar && typeof NavigationBar.setBehaviorAsync === 'function') {
-        NavigationBar.setBehaviorAsync('inset-swipe').catch(() => {});
+        NavigationBar.setVisibilityAsync('hidden').catch(() => { });
       }
     }
   }, []);
@@ -96,8 +96,8 @@ export default function RootLayout() {
   }, []);
 
   useEffect(() => {
-    const unsubPause = backgroundMusicControl.onPause(() => { try { player.pause(); } catch {} });
-    const unsubResume = backgroundMusicControl.onResume(() => { try { player.play(); } catch {} });
+    const unsubPause = backgroundMusicControl.onPause(() => { try { player.pause(); } catch { } });
+    const unsubResume = backgroundMusicControl.onResume(() => { try { player.play(); } catch { } });
     return () => { unsubPause(); unsubResume(); };
   }, []);
 
@@ -115,31 +115,35 @@ export default function RootLayout() {
     return () => subscription.remove();
   }, []);
 
+  const { t } = useTranslation();
+
   return (
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
         <AuthProvider queryClient={queryClient}>
           <TimeThemeProvider>
-            <StatusBar style="auto" />
-            <Stack screenOptions={{ headerShown: false, animation: 'fade' }}>
-              <Stack.Screen name="index" />
-              <Stack.Screen name="login" />
-              <Stack.Screen name="register" />
-              <Stack.Screen name="(tabs)" />
-              <Stack.Screen name="calm-space" />
-              <Stack.Screen name="music-select" options={{ animation: 'slide_from_right' }} />
-              <Stack.Screen
-                name="notifications"
-                options={{
-                  headerShown: true,
-                  title: 'Thông báo',
-                  presentation: 'modal',
-                  headerStyle: { backgroundColor: '#F7FBF7' },
-                  headerTintColor: '#1A2E1A',
-                  headerShadowVisible: false,
-                }}
-              />
-            </Stack>
+            <LanguageProvider>
+              <StatusBar style="auto" />
+              <Stack screenOptions={{ headerShown: false, animation: 'fade' }}>
+                <Stack.Screen name="index" />
+                <Stack.Screen name="login" />
+                <Stack.Screen name="register" />
+                <Stack.Screen name="(tabs)" />
+                <Stack.Screen name="calm-space" />
+                <Stack.Screen name="music-select" options={{ animation: 'slide_from_right' }} />
+                <Stack.Screen
+                  name="notifications"
+                  options={{
+                    headerShown: true,
+                    title: t('notifications.title'),
+                    presentation: 'modal',
+                    headerStyle: { backgroundColor: '#F7FBF7' },
+                    headerTintColor: '#1A2E1A',
+                    headerShadowVisible: false,
+                  }}
+                />
+              </Stack>
+            </LanguageProvider>
           </TimeThemeProvider>
         </AuthProvider>
       </QueryClientProvider>

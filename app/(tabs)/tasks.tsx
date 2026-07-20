@@ -10,12 +10,14 @@ import { useTasks } from '../../src/hooks/useTasks';
 import { useVirtualPlant } from '../../src/hooks/usePlant';
 import { useTimeTheme } from '../../src/contexts/TimeThemeContext';
 import { TaskCompleteResult, ShareBonusInfo } from '../../src/components/task/TaskCompleteModal';
+import { useTranslation } from 'react-i18next';
 
 export default function Tasks() {
   const { tasks, isLoading, completeTask } = useTasks();
   const { plant, updatePlantAfterTask } = useVirtualPlant();
   const { colors } = useTimeTheme();
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
 
   const handleComplete = async (result: TaskCompleteResult): Promise<ShareBonusInfo | void> => {
     const { task, note, photo, shareToCommunity, visibility } = result;
@@ -27,7 +29,7 @@ export default function Tasks() {
     return outcome?.shareBonus;
   };
 
-  if (isLoading) return <LoadingView message="Đang tải nhiệm vụ..." />;
+  if (isLoading) return <LoadingView message={t('common.loading')} />;
 
   const pending = tasks.filter((t) => !t.completedToday);
   const done    = tasks.filter((t) =>  t.completedToday);
@@ -41,9 +43,9 @@ export default function Tasks() {
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
           <View style={styles.header}>
-            <Text style={[styles.title, { color: colors.text }]}>Nhiệm vụ hôm nay</Text>
+            <Text style={[styles.title, { color: colors.text }]}>{t('tasks.titleToday')}</Text>
             <Text style={[styles.subtitle, { color: colors.textMuted }]}>
-              Hoàn thành một việc nhỏ để chăm cây và chăm chính mình. 🌿
+              {t('tasks.subtitle')}
             </Text>
 
             <View style={styles.progressRow}>
@@ -61,7 +63,7 @@ export default function Tasks() {
                 />
               </View>
               <Text style={[styles.progressLabel, { color: colors.textMuted }]}>
-                {done.length}/{tasks.length} hoàn thành
+                {t('tasks.completedCount', { done: done.length, total: tasks.length })}
               </Text>
             </View>
           </View>
@@ -69,8 +71,8 @@ export default function Tasks() {
         ListEmptyComponent={
           <EmptyState
             icon="✅"
-            title="Chưa có nhiệm vụ nào"
-            description="Nhiệm vụ chăm sóc bản thân sẽ xuất hiện ở đây"
+            title={t('tasks.emptyTitle')}
+            description={t('tasks.emptyDesc')}
           />
         }
         renderItem={({ item }) => (

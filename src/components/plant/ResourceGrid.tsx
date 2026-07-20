@@ -5,6 +5,7 @@ import { PlantResourceType } from '../../types/plant.type';
 import { RESOURCES } from '../../constants/resources';
 import { COLORS } from '../../constants/colors';
 import { useTimeTheme } from '../../contexts/TimeThemeContext';
+import { useTranslation } from 'react-i18next';
 
 interface ResourceGridProps {
   resources: Record<PlantResourceType, number>;
@@ -22,6 +23,7 @@ const RESOURCE_EMOJI: Record<PlantResourceType, string> = {
 export const ResourceGrid: React.FC<ResourceGridProps> = ({ resources }) => {
   const safeResources = resources ?? ({} as Record<PlantResourceType, number>);
   const { colors } = useTimeTheme();
+  const { t } = useTranslation();
 
   return (
     <View style={[styles.container, { backgroundColor: colors.surface, borderColor: colors.border }]}>
@@ -45,7 +47,7 @@ export const ResourceGrid: React.FC<ResourceGridProps> = ({ resources }) => {
             </View>
             <View style={styles.info}>
               <Text style={[styles.amount, { color: colors.text }]}>{amount}</Text>
-              <Text style={[styles.label, { color: colors.textMuted }]}>{resource.label}</Text>
+              <Text style={[styles.label, { color: colors.textMuted }]}>{t(`resources.${type}`)}</Text>
             </View>
           </View>
         );

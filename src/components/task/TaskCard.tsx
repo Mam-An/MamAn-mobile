@@ -7,6 +7,7 @@ import { COLORS } from '../../constants/colors';
 import { useTimeTheme } from '../../contexts/TimeThemeContext';
 import { RewardModal } from './RewardModal';
 import { TaskCompleteModal, TaskCompleteResult, ShareBonusInfo } from './TaskCompleteModal';
+import { useTranslation } from 'react-i18next';
 
 const RESOURCE_EMOJI: Record<string, string> = {
   WATER: '💧', SUNLIGHT: '☀️', FERTILIZER: '🌿',
@@ -85,6 +86,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onComplete }) => {
   const resource = RESOURCES[task.rewardResource];
   const emoji = RESOURCE_EMOJI[task.rewardResource];
   const { colors } = useTimeTheme();
+  const { t } = useTranslation();
 
   const handleTimerFinish = useCallback(() => {
     setTimerFinished(true);
@@ -121,7 +123,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onComplete }) => {
           />
           <View style={styles.flex}>
             <Text style={[styles.titleDone, { color: colors.textMuted }]}>{task.title}</Text>
-            <Text style={[styles.doneLabel, { color: colors.primary }]}>Đã hoàn thành hôm nay</Text>
+            <Text style={[styles.doneLabel, { color: colors.primary }]}>{t('tasks.doneToday')}</Text>
           </View>
           <View style={[styles.reward, { backgroundColor: resource.color + '22' }]}>
             {task.rewardResource === 'FERTILIZER' ? (
@@ -186,7 +188,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onComplete }) => {
               <Text>{emoji}</Text>
             )}
             <Text style={[styles.rewardPillText, { color: resource.color }]}>
-              +{task.rewardAmount} {resource.label}
+              +{task.rewardAmount} {t(`resources.${task.rewardResource}`)}
             </Text>
           </View>
         </View>
@@ -194,14 +196,16 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onComplete }) => {
         {/* Growth reward */}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
           <Image source={require('../../../assets/image1.png')} style={{ width: 16, height: 16, borderRadius: 8 }} />
-          <Text style={[styles.growthHint, { color: colors.textMuted }]}>+{task.growthReward} điểm phát triển</Text>
+          <Text style={[styles.growthHint, { color: colors.textMuted }]}>
+            {t('tasks.growthReward', { points: task.growthReward })}
+          </Text>
         </View>
 
         {/* Actions by verifyType */}
         <View style={styles.actionArea}>
           {task.verifyType === 'SELF_CONFIRM' && (
             <TouchableOpacity style={[styles.btn, { backgroundColor: colors.primary }]} onPress={handleTapComplete}>
-              <Text style={styles.btnText}>Tôi đã hoàn thành ✓</Text>
+              <Text style={styles.btnText}>{t('tasks.btnSelfConfirm')}</Text>
             </TouchableOpacity>
           )}
 
@@ -213,7 +217,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onComplete }) => {
                   onPress={() => setTimerRunning(true)}
                 >
                   <Text style={[styles.btnText, { color: colors.primary }]}>
-                    ▶ Bắt đầu ({Math.floor((task.durationSeconds ?? 0) / 60)}p)
+                    {t('tasks.btnStartTimer', { mins: Math.floor((task.durationSeconds ?? 0) / 60) })}
                   </Text>
                 </TouchableOpacity>
               )}
@@ -225,7 +229,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onComplete }) => {
               )}
               {timerFinished && (
                 <TouchableOpacity style={[styles.btn, { backgroundColor: colors.primary }]} onPress={handleTapComplete}>
-                  <Text style={styles.btnText}>Nhận thưởng 🎉</Text>
+                  <Text style={styles.btnText}>{t('tasks.btnClaimReward')}</Text>
                 </TouchableOpacity>
               )}
             </>
@@ -233,14 +237,14 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onComplete }) => {
 
           {task.verifyType === 'PHOTO_REQUIRED' && (
             <TouchableOpacity style={[styles.btn, { backgroundColor: colors.primary }]} onPress={handleTapComplete}>
-              <Text style={styles.btnText}>📷 Chụp ảnh để hoàn thành</Text>
+              <Text style={styles.btnText}>{t('tasks.btnPhotoRequired')}</Text>
             </TouchableOpacity>
           )}
 
           {task.verifyType === 'PHOTO_OPTIONAL' && (
             <View style={styles.photoGroup}>
               <TouchableOpacity style={[styles.btn, { backgroundColor: colors.primary }]} onPress={handleTapComplete}>
-                <Text style={styles.btnText}>📷 Hoàn thành (có thể kèm ảnh)</Text>
+                <Text style={styles.btnText}>{t('tasks.btnPhotoOptional')}</Text>
               </TouchableOpacity>
             </View>
           )}

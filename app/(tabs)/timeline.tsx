@@ -13,6 +13,7 @@ import { PlantFeedbackSection } from '../../src/components/plant/PlantFeedbackSe
 
 import { useMyEntitlements } from '../../src/hooks/usePlans';
 import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 
 export default function Timeline() {
   const { data: updates = [], isLoading, refetch, isRefetching } = usePlantUpdates();
@@ -21,11 +22,12 @@ export default function Timeline() {
   const { colors } = useTimeTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { t } = useTranslation();
 
   const realPlantId = plant?.realPlant?.id;
   const onRefresh = useCallback(() => { refetch(); }, [refetch]);
 
-  if (isLoading || isLoadingEntitlements) return <LoadingView message="Đang tải cập nhật từ nhà vườn..." />;
+  if (isLoading || isLoadingEntitlements) return <LoadingView message={t('timeline.loading')} />;
 
   if (entitlements && !entitlements.hasRealPlant) {
     return (
@@ -37,7 +39,7 @@ export default function Timeline() {
               style={[styles.upgradeBtn, { backgroundColor: colors.primary, width: '100%' }]}
               onPress={() => router.push('/packages')}
             >
-              <Text style={styles.upgradeBtnText}>Xem gói Hướng Dương Đồng Hành</Text>
+              <Text style={styles.upgradeBtnText}>{t('timeline.upgradeBtn')}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -62,14 +64,14 @@ export default function Timeline() {
         }
         ListHeaderComponent={
           <View style={styles.header}>
-            <Text style={[styles.title, { color: colors.text }]}>Cây thật của bạn 📸</Text>
+            <Text style={[styles.title, { color: colors.text }]}>{t('timeline.title')}</Text>
             <Text style={[styles.subtitle, { color: colors.textMuted }]}>
-              Những cập nhật từ nhà vườn trong hành trình cây lớn lên.
+              {t('timeline.subtitle')}
             </Text>
             {updates.length > 0 && (
               <View style={[styles.countBadge, { backgroundColor: colors.primarySoft }]}>
                 <Text style={[styles.countText, { color: colors.primary }]}>
-                  {updates.length} lần cập nhật
+                  {t('timeline.updateCount', { count: updates.length })}
                 </Text>
               </View>
             )}
@@ -78,8 +80,8 @@ export default function Timeline() {
         ListEmptyComponent={
           <EmptyState
             icon="🌱"
-            title="Cây vẫn đang chờ bạn"
-            description="Nhà vườn sẽ gửi hình ảnh cập nhật sau mỗi 2–3 ngày. Hãy quay lại nhé!"
+            title={t('timeline.emptyTitle')}
+            description={t('timeline.emptyDesc')}
           />
         }
 
