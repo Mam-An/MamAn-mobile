@@ -23,8 +23,10 @@ import { useTimeTheme } from '../src/contexts/TimeThemeContext';
 import { getColorsByPeriod } from '../src/constants/timeThemes';
 import { calmSessionStore } from '../src/store/calmSessionStore';
 import { backgroundMusicControl } from '../src/utils/backgroundMusicControl';
+import { useTranslation } from 'react-i18next';
 
 export default function CalmSpace() {
+  const { t } = useTranslation();
   const {
     selectedOption, selectedDuration, status,
     remainingSeconds, completedSeconds, progress,
@@ -153,7 +155,7 @@ export default function CalmSpace() {
           <View style={styles.modeLabelContainer}>
             <View style={[styles.modeLabelPill, { backgroundColor: colors.surfaceSoft, borderColor: colors.border }]}>
               <Text style={styles.modeLabelEmoji}>{selectedOption ? getFocusSessionEmoji(selectedOption.type) : '🌿'}</Text>
-              <Text style={[styles.modeLabel, { color: colors.text }]} numberOfLines={1}>{selectedOption?.label}</Text>
+              <Text style={[styles.modeLabel, { color: colors.text }]} numberOfLines={1}>{selectedOption ? t(`calmSpace.${selectedOption.type.toLowerCase()}Title`) : ''}</Text>
             </View>
           </View>
           <View style={{ width: 40 }} />
@@ -178,7 +180,7 @@ export default function CalmSpace() {
               <Text style={styles.musicBarIcon}>{isPlaying ? '🎵' : '⏸'}</Text>
               <View style={{ flex: 1 }}>
                 <Text style={[styles.musicBarTitle, { color: colors.text }]} numberOfLines={1}>{selectedTrack.titleVi}</Text>
-                <Text style={[styles.musicBarSub, { color: colors.textMuted }]}>{selectedTrack.hasLyrics ? 'Có lời' : 'Không lời'} · {selectedTrack.category}</Text>
+                <Text style={[styles.musicBarSub, { color: colors.textMuted }]}>{selectedTrack.hasLyrics ? t('calmSpace.withLyrics') : t('calmSpace.noLyrics')} · {selectedTrack.category}</Text>
               </View>
               <TouchableOpacity onPress={() => {
                 calmSessionStore.setUpdateOnly(selectedTrack);
@@ -192,10 +194,10 @@ export default function CalmSpace() {
 
         <View style={styles.runControls}>
           <TouchableOpacity style={[styles.ctrlBtn, styles.ctrlBtnPause, { backgroundColor: colors.surfaceSoft }]} onPress={status === 'RUNNING' ? pauseSession : resumeSession}>
-            <Text style={[styles.ctrlBtnPauseText, { color: colors.text }]}>{status === 'RUNNING' ? 'Tạm dừng  ⏸' : 'Tiếp tục  ▶'}</Text>
+            <Text style={[styles.ctrlBtnPauseText, { color: colors.text }]}>{status === 'RUNNING' ? t('calmSpace.pause') : t('calmSpace.resume')}</Text>
           </TouchableOpacity>
           <TouchableOpacity style={[styles.ctrlBtn, styles.ctrlBtnEnd, { backgroundColor: 'transparent', borderColor: colors.border }]} onPress={() => { if (status === 'RUNNING') pauseSession(); setShowExitModal(true); }}>
-            <Text style={[styles.ctrlBtnEndText, { color: colors.textMuted }]}>Kết thúc</Text>
+            <Text style={[styles.ctrlBtnEndText, { color: colors.textMuted }]}>{t('calmSpace.end')}</Text>
           </TouchableOpacity>
         </View>
 
@@ -205,15 +207,15 @@ export default function CalmSpace() {
               <View style={[styles.mascotWrap, { backgroundColor: colors.surfaceSoft }]}>
                 <Image source={MASCOT_IMAGES.thinking} style={styles.mascotImg} resizeMode="contain" />
               </View>
-              <Text style={[styles.confirmTitle, { color: colors.text }]}>Mầm An đang đợi bạn</Text>
+              <Text style={[styles.confirmTitle, { color: colors.text }]}>{t('calmSpace.exitModalTitle')}</Text>
               <Text style={[styles.confirmMsg, { color: colors.text }]}>
-                Khoảng thời gian nhỏ nhoi này cũng rất đáng quý. Bạn có chắc chắn muốn kết thúc sớm không?
+                {t('calmSpace.exitModalDesc')}
               </Text>
               <TouchableOpacity style={[styles.confirmStay, { backgroundColor: colors.primary }]} onPress={handleResume}>
-                <Text style={styles.confirmStayText}>Ở lại với cây</Text>
+                <Text style={styles.confirmStayText}>{t('calmSpace.exitModalStay')}</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[styles.confirmLeave, { borderColor: colors.border }]} onPress={() => { setShowExitModal(false); cancelSession(); }}>
-                <Text style={[styles.confirmLeaveText, { color: colors.textMuted }]}>Kết thúc phiên</Text>
+                <Text style={[styles.confirmLeaveText, { color: colors.textMuted }]}>{t('calmSpace.exitModalLeave')}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -230,15 +232,15 @@ export default function CalmSpace() {
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
           <ChevronLeft size={22} color={colors.text} />
-          <Text style={[styles.backBtnText, { color: colors.text }]}>Quay lại</Text>
+          <Text style={[styles.backBtnText, { color: colors.text }]}>{t('common.back')}</Text>
         </TouchableOpacity>
-        <Text style={[styles.screenTitle, { color: colors.text }]}>Góc yên 🌿</Text>
+        <Text style={[styles.screenTitle, { color: colors.text }]}>{t('calmSpace.title')} 🌿</Text>
         <View style={{ width: 80 }} />
       </View>
 
       <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Text style={[styles.intro, isNight && { color: colors.textMuted }]}>
-          Thở, thư giãn hoặc học cùng Mầm An.{'\n'}Cây sẽ lớn lên theo từng phút bạn dành cho bản thân.
+          {t('calmSpace.introDesc')}
         </Text>
 
         <TouchableOpacity
@@ -251,12 +253,12 @@ export default function CalmSpace() {
         >
           <Text style={styles.zenPlantEmoji}>🌿</Text>
           <View style={{ flex: 1 }}>
-            <Text style={[styles.zenPlantLabel, { color: colors.textMuted }]}>Cây thư giãn đang chọn</Text>
+            <Text style={[styles.zenPlantLabel, { color: colors.textMuted }]}>{t('calmSpace.currentZenPlant')}</Text>
             <Text style={[styles.zenPlantName, { color: colors.text }]}>
-              {selectedFlowerType?.name ?? 'Nhấn để chọn cây'}
+              {selectedFlowerType?.name ?? t('calmSpace.tapToSelectPlant')}
             </Text>
           </View>
-          <Text style={[styles.zenPlantChange, { color: colors.primary }]}>Đổi ›</Text>
+          <Text style={[styles.zenPlantChange, { color: colors.primary }]}>{t('calmSpace.change')}</Text>
         </TouchableOpacity>
 
         {FOCUS_SESSION_OPTIONS.map((opt) => (

@@ -251,7 +251,66 @@
     "endSession": "End",
     "duration": "Duration: {{min}} minutes",
     "selectMusic": "Select music",
-    "noMusic": "No music"
+    "noMusic": "No music",
+    "introDesc": "Breathe, relax, or study with An.\nThe plant will grow with every minute you spend on yourself.",
+    "currentZenPlant": "Current Zen Plant",
+    "tapToSelectPlant": "Tap to select plant",
+    "change": "Change ›",
+    "pause": "Pause  ⏸",
+    "resume": "Resume  ▶",
+    "end": "End",
+    "exitModalTitle": "An is waiting for you",
+    "exitModalDesc": "This small moment is very precious. Are you sure you want to end early?",
+    "exitModalStay": "Stay with plant",
+    "exitModalLeave": "End session",
+    "withLyrics": "Vocals",
+    "noLyrics": "Instrumental",
+    "customDuration": "Custom",
+    "minutes": "mins",
+    "growthPoints": "growth points",
+    "breathingTitle": "Breathe with plant",
+    "breathingDesc": "A minute to slow down your breathing.",
+    "relaxTitle": "Relax",
+    "relaxDesc": "Sit still with your plant and listen to soothing music.",
+    "studyTitle": "Study with plant",
+    "studyDesc": "Focus on studying or working for a short period.",
+    "sessionTitleFormat": "{{label}} session · {{duration}}",
+    "running": "● Running",
+    "paused": "⏸ Paused",
+    "messages": {
+      "BREATHING": [
+        "Breathe in slowly, breathe out gently. Your plant is here with you.",
+        "Just breathe. No need to think of anything else.",
+        "Every gentle breath brings you closer to the present.",
+        "Your plant is listening to your breathing."
+      ],
+      "RELAX": [
+        "No need to rush. Just sit with your plant for a bit.",
+        "This quiet moment is a form of self-care.",
+        "Just sit still. Your plant is by your side.",
+        "You don't need to do anything. Just being here is enough."
+      ],
+      "STUDY": [
+        "Focus little by little. Your plant will grow with the time you dedicate to yourself.",
+        "No need to be perfect, just stay with your task a little longer.",
+        "Every minute you focus, your plant receives a little beam of light.",
+        "Let's take it slow, every single minute counts.",
+        "Your plant is right here with you during this focus session."
+      ]
+    },
+    "completeModal": {
+      "titleComplete": "You sat with your plant 🌿",
+      "titlePartial": "You spent a little time with your plant",
+      "messagePartial": "Even if the session wasn't finished, this time is still precious. Whenever you are ready, we can gently start again.",
+      "rewardTitle": "Your plant received",
+      "rewardGrowth": "growth points",
+      "btnResume": "Resume",
+      "btnHome": "Back to garden",
+      "btnEnd": "End session",
+      "msgBreathing": "Thank you for taking a minute to breathe slowly. Your plant received a gentle breeze.",
+      "msgRelax": "This small moment of silence is also precious. Your plant received a peaceful dewdrop.",
+      "msgStudy": "You focused with your plant for a bit. Your plant received light from your effort."
+    }
   },
   "selectFlower": {
     "title": "Choose a flower",

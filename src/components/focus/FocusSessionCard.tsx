@@ -4,6 +4,7 @@ import { View, TouchableOpacity, StyleSheet, TextInput } from 'react-native';
 import { FocusSessionOption } from '../../types/focusSession.type';
 import { formatDurationLabel, getFocusSessionEmoji } from '../../constants/focusSessions';
 import { useTimeTheme } from '../../contexts/TimeThemeContext';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   option: FocusSessionOption;
@@ -17,6 +18,7 @@ interface Props {
 export const FocusSessionCard: React.FC<Props> = ({
   option, isSelected, selectedDuration, onSelectDuration, onStart, colors: forcedColors,
 }) => {
+  const { t } = useTranslation();
   const { colors: defaultColors } = useTimeTheme();
   const colors = forcedColors || defaultColors;
   const emoji = getFocusSessionEmoji(option.type);
@@ -47,8 +49,8 @@ export const FocusSessionCard: React.FC<Props> = ({
       <View style={styles.header}>
         <Text style={styles.emoji}>{emoji}</Text>
         <View style={styles.flex}>
-          <Text style={[styles.label, { color: colors.text }]}>{option.label}</Text>
-          <Text style={[styles.description, { color: colors.textMuted }]}>{option.description}</Text>
+          <Text style={[styles.label, { color: colors.text }]}>{t(`calmSpace.${option.type.toLowerCase()}Title`)}</Text>
+          <Text style={[styles.description, { color: colors.textMuted }]}>{t(`calmSpace.${option.type.toLowerCase()}Desc`)}</Text>
         </View>
       </View>
 
@@ -71,7 +73,7 @@ export const FocusSessionCard: React.FC<Props> = ({
               { color: colors.textMuted },
               !isCustom && selectedDuration === d && { color: '#fff', fontWeight: '700' },
             ]}>
-              {formatDurationLabel(d)}
+              {`${d / 60} ${t('calmSpace.minutes')}`}
             </Text>
           </TouchableOpacity>
         ))}
@@ -93,7 +95,7 @@ export const FocusSessionCard: React.FC<Props> = ({
             { color: colors.textMuted },
             isCustom && { color: '#fff', fontWeight: '700' },
           ]}>
-            Tùy chỉnh
+            {t('calmSpace.customDuration')}
           </Text>
         </TouchableOpacity>
       </View>
@@ -107,7 +109,7 @@ export const FocusSessionCard: React.FC<Props> = ({
               color: colors.text,
             }]}
             keyboardType="number-pad"
-            placeholder="Nhập số phút (VD: 20)"
+            placeholder="20"
             placeholderTextColor={colors.textMuted}
             value={customMinutes}
             onChangeText={(val) => {
@@ -118,17 +120,17 @@ export const FocusSessionCard: React.FC<Props> = ({
             }}
             maxLength={3}
           />
-          <Text style={[styles.customInputLabel, { color: colors.textMuted }]}>phút</Text>
+          <Text style={[styles.customInputLabel, { color: colors.textMuted }]}>{t('calmSpace.minutes')}</Text>
         </View>
       )}
 
       <Text style={[styles.rewardHint, { color: colors.textMuted }]}>
-        +{scaledReward} {option.rewardResource} · +{scaledGrowth} điểm phát triển
+        +{scaledReward} {option.rewardResource} · +{scaledGrowth} {t('calmSpace.growthPoints')}
       </Text>
 
       {isSelected && selectedDuration > 0 && (
         <TouchableOpacity style={[styles.startBtn, { backgroundColor: colors.primary }]} onPress={onStart}>
-          <Text style={styles.startBtnText}>Bắt đầu phiên →</Text>
+          <Text style={styles.startBtnText}>{t('calmSpace.startSession')} →</Text>
         </TouchableOpacity>
       )}
     </View>

@@ -3,10 +3,10 @@ import React from 'react';
 import { Modal, View, TouchableOpacity, StyleSheet } from 'react-native';
 import { FocusSessionOption, FocusSessionStatus } from '../../types/focusSession.type';
 import { VirtualPlant } from '../../types/plant.type';
-import { getCompletionMessage } from '../../constants/focusSessions';
 import { COLORS } from '../../constants/colors';
 import { useTimeTheme } from '../../contexts/TimeThemeContext';
 import { Image } from 'react-native';
+import { useTranslation } from 'react-i18next';
 
 const MASCOT_IMAGES = {
   happy: require('../../../assets/happy.png'),
@@ -28,6 +28,7 @@ export const FocusCompleteModal: React.FC<Props> = ({
   visible, status, option, actualRewardAmount, actualGrowthReward,
   plant, onGoHome, onResume,
 }) => {
+  const { t } = useTranslation();
   const { colors } = useTimeTheme();
   if (!option) return null;
 
@@ -48,37 +49,37 @@ export const FocusCompleteModal: React.FC<Props> = ({
 
           <Text style={[styles.title, { color: colors.text }]}>
             {isComplete
-              ? 'Bạn đã ngồi cùng cây rồi 🌿'
-              : 'Bạn đã ở cùng cây một chút rồi'}
+              ? t('calmSpace.completeModal.titleComplete')
+              : t('calmSpace.completeModal.titlePartial')}
           </Text>
 
           <Text style={[styles.message, { color: colors.text }]}>
             {isComplete
-              ? getCompletionMessage(option.type)
-              : 'Dù chưa hết phiên, khoảng thời gian này vẫn đáng quý. Khi sẵn sàng, mình có thể bắt đầu lại nhẹ nhàng nhé.'}
+              ? t(`calmSpace.completeModal.msg${option.type.charAt(0) + option.type.slice(1).toLowerCase()}`)
+              : t('calmSpace.completeModal.messagePartial')}
           </Text>
 
           {(isComplete || isPartial) && actualRewardAmount > 0 && (
             <View style={[styles.rewardBox, { backgroundColor: colors.surfaceSoft }]}>
-              <Text style={[styles.rewardTitle, { color: colors.textMuted }]}>Cây vừa nhận được</Text>
+              <Text style={[styles.rewardTitle, { color: colors.textMuted }]}>{t('calmSpace.completeModal.rewardTitle')}</Text>
               <Text style={[styles.rewardValue, { color: colors.primary }]}>
                 +{actualRewardAmount} {option.rewardResource}
               </Text>
               <Text style={styles.rewardGrowth}>
-                +{actualGrowthReward} điểm phát triển
+                +{actualGrowthReward} {t('calmSpace.completeModal.rewardGrowth')}
               </Text>
             </View>
           )}
 
           {!isComplete && onResume && (
             <TouchableOpacity style={[styles.btnResume, { backgroundColor: colors.primary }]} onPress={onResume}>
-              <Text style={styles.btnResumeText}>Tiếp tục</Text>
+              <Text style={styles.btnResumeText}>{t('calmSpace.completeModal.btnResume')}</Text>
             </TouchableOpacity>
           )}
 
           <TouchableOpacity style={[styles.btnHome, { borderColor: colors.border }]} onPress={onGoHome}>
             <Text style={[styles.btnHomeText, { color: colors.textMuted }]}>
-              {isComplete ? 'Về khu vườn' : 'Kết thúc phiên'}
+              {isComplete ? t('calmSpace.completeModal.btnHome') : t('calmSpace.completeModal.btnEnd')}
             </Text>
           </TouchableOpacity>
         </View>

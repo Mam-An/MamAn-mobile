@@ -2,9 +2,10 @@ import { AppText as Text } from '../common/AppText';
 import React, { useEffect, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { FocusSessionType } from '../../types/focusSession.type';
-import { formatCountdown, formatSessionTitle, getRandomFocusMessage } from '../../constants/focusSessions';
+import { formatCountdown } from '../../constants/focusSessions';
 import { COLORS } from '../../constants/colors';
 import { useTimeTheme } from '../../contexts/TimeThemeContext';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   remainingSeconds: number;
@@ -22,18 +23,22 @@ export const FocusTimer: React.FC<Props> = ({
   const timeTheme = useTimeTheme();
   const colors = forcedColors || timeTheme.colors;
   const isNight = forcedIsNight ?? timeTheme.isNight;
+  const { t } = useTranslation();
 
-  const [hint, setHint] = useState(() => getRandomFocusMessage(sessionType));
+  const messages = t(`calmSpace.messages.${sessionType}`, { returnObjects: true }) as string[];
+  const getRandomHint = () => messages[Math.floor(Math.random() * messages.length)];
+
+  const [hint, setHint] = useState(() => getRandomHint());
 
   useEffect(() => {
     if (isPaused) return;
     const interval = setInterval(() => {
       setHint((prev) => {
-        let nextHint = getRandomFocusMessage(sessionType);
+        let nextHint = getRandomHint();
 
         let attempts = 0;
         while (nextHint === prev && attempts < 5) {
-          nextHint = getRandomFocusMessage(sessionType);
+          nextHint = getRandomHint();
           attempts++;
         }
         return nextHint;
@@ -41,8 +46,12 @@ export const FocusTimer: React.FC<Props> = ({
     }, 30000);
 
     return () => clearInterval(interval);
-  }, [sessionType, isPaused]);
-  const sessionTitle = formatSessionTitle(sessionType, totalSeconds);
+  }, [sessionType, isPaused, t]);
+
+  const label = t(`calmSpace.${sessionType.toLowerCase()}Title`);
+  const durationStr = `${totalSeconds / 60} ${t('calmSpace.minutes')}`;
+  const sessionTitle = t('calmSpace.sessionTitleFormat', { label, duration: durationStr });
+  
   const pct = Math.round(progress * 100);
 
   return (
@@ -57,7 +66,7 @@ export const FocusTimer: React.FC<Props> = ({
       <Text style={[styles.countdown, { color: colors.text }]}>{formatCountdown(remainingSeconds)}</Text>
 
       <Text style={styles.statusDot}>
-        {isPaused ? '⏸ Đang tạm dừng' : '● Đang chạy'}
+        {isPaused ? t('calmSpace.paused') : t('calmSpace.running')}
       </Text>
 
     </View>
