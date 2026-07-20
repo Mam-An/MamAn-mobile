@@ -58,22 +58,28 @@ export const plantService = {
   startVirtualPlant: async (
     flowerTypeId: string,
     nickname?: string,
-  ): Promise<VirtualPlant> => {
-    const res = await axiosClient.post<{ data: any }>('/virtual-plants/start', {
+  ): Promise<{ plant: VirtualPlant; plantMode: 'REAL' | 'FREE' }> => {
+    const res = await axiosClient.post<{ data: any; plantMode?: 'REAL' | 'FREE' }>('/virtual-plants/start', {
       flowerTypeId,
       nickname,
     });
-    return mapPlant(res.data.data);
+    return {
+      plant: mapPlant(res.data.data),
+      plantMode: res.data.plantMode ?? 'FREE',
+    };
   },
 
-  /** GET /virtual-plants/my — lấy cây ảo đầu tiên của user */
   getVirtualPlant: async (): Promise<VirtualPlant> => {
     const res = await axiosClient.get<{ data: any[] }>('/virtual-plants/my');
     const plants = res.data.data;
     if (!plants || plants.length === 0) {
       throw new Error('NO_PLANT');
     }
-    return mapPlant(plants[0]);
+    const activePlant = plants.find(p => p.status !== 'RESTING');
+    if (!activePlant) {
+      throw new Error('NO_PLANT');
+    }
+    return mapPlant(activePlant);
   },
 
   /** GET /virtual-plants/:id/timeline */

@@ -1,9 +1,11 @@
 import { useState, useCallback, useEffect } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { harvestPlant, getMyFlowerGarden } from '../../../api/harvest.api';
 import { FlowerGardenData, HarvestRecord } from '../types/harvest.types';
 
 // ── useHarvest: quản lý logic thu hoạch một cây ──────────────────────────────
 export function useHarvest(plantId: string | undefined) {
+  const qc = useQueryClient();
   const [isHarvesting, setIsHarvesting] = useState(false);
   const [lastHarvest, setLastHarvest] = useState<HarvestRecord | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -11,7 +13,7 @@ export function useHarvest(plantId: string | undefined) {
 
   /**
    * Gọi API thu hoạch. Chỉ hợp lệ khi cây đang BLOOMING.
-   * Sau khi thành công → hiển thị màn hình ăn mừng 3 giây.
+   * Sau khi thành công → hiển thị màn hình ăn mững 3 giây.
    */
   const harvest = useCallback(async () => {
     if (!plantId || isHarvesting) return null;
@@ -22,6 +24,11 @@ export function useHarvest(plantId: string | undefined) {
       console.log('[useHarvest] harvest response:', JSON.stringify(res));
       setLastHarvest(res.harvest);
       setShowCelebration(true);
+
+      // Xóa cache cây ngay lập tức → kích hoạt refetch → getVirtualPlant sẽ thấy
+      // cây đang RESTING → throw NO_PLANT → home hiện màn hình chọn cây mới
+      qc.removeQueries({ queryKey: ['virtualPlant'] });
+
       return res;
     } catch (err: any) {
       const msg =
@@ -35,7 +42,7 @@ export function useHarvest(plantId: string | undefined) {
     } finally {
       setIsHarvesting(false);
     }
-  }, [plantId, isHarvesting]);
+  }, [plantId, isHarvesting, qc]);
 
   const dismissCelebration = useCallback(() => setShowCelebration(false), []);
 

@@ -19,7 +19,7 @@ import { useVirtualPlant, usePlantUpdates } from '../../src/hooks/usePlant';
 import { useTasks } from '../../src/hooks/useTasks';
 import { useTimeTheme } from '../../src/contexts/TimeThemeContext';
 import { COLORS } from '../../src/constants/colors';
-import { PlantResourceType } from '../../src/types/plant.type';
+import { PlantResourceType, PlantStatus } from '../../src/types/plant.type';
 import { formatRelativeTime } from '../../src/utils/date';
 import { useNotifications } from '../../src/hooks/useNotifications';
 import { TaskCompleteResult, ShareBonusInfo } from '../../src/components/task/TaskCompleteModal';

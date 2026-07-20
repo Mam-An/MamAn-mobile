@@ -24,9 +24,10 @@ const getEmoji = (name: string) => FLOWER_EMOJIS[name] ?? '🌸';
 // ── Availability badge ────────────────────────────────────────────────────────
 const AvailabilityBadge: React.FC<{ count: number }> = ({ count }) => {
   if (count === 0) {
+    // Hết cây thật — nhưng vẫn có thể trồng dưới dạng cây ảo
     return (
-      <View style={[badge.wrap, badge.empty]}>
-        <Text style={[badge.text, badge.textEmpty]}>⏳ Hết cây</Text>
+      <View style={[badge.wrap, badge.virtual]}>
+        <Text style={[badge.text, badge.textVirtual]}>🌱 Cây ảo</Text>
       </View>
     );
   }
@@ -49,6 +50,8 @@ const badge = StyleSheet.create({
   text: { fontSize: 11, fontWeight: '600' },
   empty: { backgroundColor: '#FEE2E2' },
   textEmpty: { color: '#DC2626' },
+  virtual: { backgroundColor: '#F0FDF4' },   // xanh nhạt
+  textVirtual: { color: '#16A34A' },
   low:   { backgroundColor: '#FEF3C7' },
   textLow: { color: '#D97706' },
   ok:    { backgroundColor: '#DCFCE7' },
@@ -95,18 +98,18 @@ const FlowerCard: React.FC<{
   selected: boolean;
   onSelect: () => void;
 }> = ({ flower, selected, onSelect }) => {
-  const unavailable = flower.availableCount === 0;
+  // isVirtual = hết cây thật nhưng vẫn có thể trồng dưới dạng cây ảo
+  const isVirtual = flower.availableCount === 0;
 
   return (
     <TouchableOpacity
       style={[
         styles.card,
         selected && styles.cardSelected,
-        unavailable && styles.cardUnavailable,
+        isVirtual && !selected && styles.cardVirtual,
       ]}
       onPress={onSelect}
-      activeOpacity={unavailable ? 1 : 0.8}
-      disabled={unavailable}
+      activeOpacity={0.8}
     >
       {/* Ảnh hoặc emoji */}
       {flower.imageUrl ? (
@@ -122,7 +125,7 @@ const FlowerCard: React.FC<{
       <View style={styles.cardInfo}>
         {/* Tên + badge sẵn có */}
         <View style={styles.cardNameRow}>
-          <Text style={[styles.cardName, selected && styles.cardNameSelected, unavailable && styles.cardNameMuted]}>
+          <Text style={[styles.cardName, selected && styles.cardNameSelected, isVirtual && !selected && styles.cardNameMuted]}>
             {flower.name}
           </Text>
           <AvailabilityBadge count={flower.availableCount} />
@@ -146,12 +149,10 @@ const FlowerCard: React.FC<{
         <GardenChips gardens={flower.gardens} />
       </View>
 
-      {/* Radio */}
-      {!unavailable && (
-        <View style={[styles.radio, selected && styles.radioSelected]}>
-          {selected && <View style={styles.radioDot} />}
-        </View>
-      )}
+      {/* Radio — luôn hiện */}
+      <View style={[styles.radio, selected && styles.radioSelected]}>
+        {selected && <View style={styles.radioDot} />}
+      </View>
     </TouchableOpacity>
   );
 };
@@ -172,23 +173,30 @@ export default function SelectFlower() {
   const { mutate: startPlant, isPending } = useMutation({
     mutationFn: () =>
       plantService.startVirtualPlant(selectedId!, nickname.trim() || undefined),
-    onSuccess: (newPlant) => {
+    onSuccess: ({ plant: newPlant, plantMode }) => {
       qc.setQueryData(['virtualPlant'], newPlant);
       qc.invalidateQueries({ queryKey: ['virtualPlant'] });
       qc.invalidateQueries({ queryKey: ['flowerTypes'] }); // refresh số cây sẵn có
-      router.replace('/(tabs)/home');
+
+      if (plantMode === 'FREE') {
+        // Gói cây đã dùng hết — thông báo trước khi chuyển màn hình
+        Alert.alert(
+          '🌱 Trồng cây ảo',
+          'Bạn đã hoàn thành cây trong gói. Lần này cây sẽ được trồng dưới dạng cây ảo nhé!',
+          [{ text: 'OK 💚', onPress: () => router.replace('/(tabs)/home') }],
+        );
+      } else {
+        router.replace('/(tabs)/home');
+      }
     },
     onError: (err: any) => {
       const backendMsg = err.response?.data?.message || err.message;
-      const msg = err.message.includes('No available real plant')
-        ? 'Hiện chưa có cây thật nào sẵn sàng cho loại hoa này.\nVui lòng thử loại khác hoặc quay lại sau.'
-        : `Có lỗi xảy ra: ${backendMsg}\nVui lòng thử lại.`;
-      Alert.alert('Không thể bắt đầu', msg);
+      Alert.alert('Không thể bắt đầu', `Có lỗi xảy ra: ${backendMsg}\nVui lòng thử lại.`);
     },
   });
 
   const handleSelect = (flower: FlowerType) => {
-    if (flower.availableCount === 0) return; // không thể chọn khi hết cây
+    // Luôn cho phép chọn — nếu hết cây thật thì backend tự fallback về FREE
     setSelectedId(flower.id);
   };
 
@@ -278,14 +286,18 @@ export default function SelectFlower() {
           ) : (
             <Text style={styles.startBtnText}>
               {selectedFlower
-                ? `Bắt đầu với ${getEmoji(selectedFlower.name)} ${selectedFlower.name} →`
+                ? selectedFlower.availableCount === 0
+                  ? `🌱 Trồng cây ảo ${getEmoji(selectedFlower.name)} ${selectedFlower.name} →`
+                  : `Bắt đầu với ${getEmoji(selectedFlower.name)} ${selectedFlower.name} →`
                 : 'Chọn một loại hoa'}
             </Text>
           )}
         </TouchableOpacity>
 
         <Text style={styles.disclaimer}>
-          🌿 Cây thật sẽ được gắn từ nhà vườn phù hợp sau khi bạn chọn.
+          {selectedFlower?.availableCount === 0
+            ? '🌱 Gói cây của bạn đã hết — cây sẽ được trồng ảo, không có cây thật.'
+            : '🌿 Cây thật sẽ được gắn từ nhà vườn phù hợp sau khi bạn chọn.'}
         </Text>
       </View>
     </View>
@@ -344,6 +356,12 @@ const styles = StyleSheet.create({
   cardUnavailable: {
     opacity: 0.55,
     backgroundColor: '#F9FAFB',
+  },
+  cardVirtual: {
+    // Hết cây thật → cây ảo: vẫn cho chọn, chỉ dim nhẹ border
+    borderColor: '#D1FAE5',
+    backgroundColor: '#FAFFFE',
+    opacity: 0.85,
   },
   cardImage: {
     width: 56, height: 56, borderRadius: 12,

@@ -55,7 +55,11 @@ export function FlowerGardenScreen() {
             <ChevronLeft size={28} color={colors.text} />
           </TouchableOpacity>
           <View style={styles.headerCenter}>
-            <Text style={styles.headerEmoji}>🌺</Text>
+            <Image 
+              source={require('../../../../assets/vuon_hoa.png')} 
+              style={styles.headerImage} 
+              resizeMode="contain" 
+            />
             <Text style={[styles.headerTitle, { color: colors.text }]}>Vườn Hoa của tôi</Text>
             <Text style={[styles.headerSub, { color: colors.textMuted }]}>
               Những loài hoa bạn đã yêu thương và thu hoạch
@@ -89,7 +93,11 @@ export function FlowerGardenScreen() {
         {/* ── Empty state ── */}
         {!error && species.length === 0 && (
           <View style={styles.emptyBox}>
-            <Text style={styles.emptyEmoji}>🌱</Text>
+            <Image 
+              source={require('../../../../assets/vuon_hoa.png')} 
+              style={styles.emptyImage} 
+              resizeMode="contain" 
+            />
             <Text style={[styles.emptyTitle, { color: colors.text }]}>
               Vườn hoa đang chờ bạn
             </Text>
@@ -133,9 +141,9 @@ const styles = StyleSheet.create({
 
   header: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 20 },
   backBtn: { padding: 4, width: 40 },
-  headerCenter: { flex: 1, alignItems: 'center', gap: 4 },
-  headerEmoji: { fontSize: 72, marginBottom: 4 },
-  headerTitle: { fontSize: 20, fontWeight: '700', textAlign: 'center' },
+  headerCenter: { flex: 1, alignItems: 'center', gap: 8 },
+  headerImage: { width: 120, height: 120, marginBottom: 4 },
+  headerTitle: { fontSize: 22, fontWeight: '700', textAlign: 'center' },
   headerSub: { fontSize: 13, textAlign: 'center', lineHeight: 20 },
 
   statsRow: { flexDirection: 'row', gap: 12, marginBottom: 20 },
@@ -149,7 +157,7 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: 16, fontWeight: '700', marginBottom: 12 },
 
   emptyBox: { alignItems: 'center', paddingVertical: 48, gap: 12 },
-  emptyEmoji: { fontSize: 64 },
+  emptyImage: { width: 100, height: 100, marginBottom: 8, opacity: 0.8 },
   emptyTitle: { fontSize: 18, fontWeight: '700', textAlign: 'center' },
   emptyHint: { fontSize: 14, textAlign: 'center', lineHeight: 22, maxWidth: 260 },
 

@@ -119,7 +119,11 @@ export function AchievementScreen() {
           activeOpacity={0.85}
         >
           <View style={styles.fgLeft}>
-            <Text style={styles.fgEmoji}>🌺</Text>
+            <Image 
+              source={require('../../../../assets/vuon_hoa.png')} 
+              style={styles.fgImage} 
+              resizeMode="contain" 
+            />
             <View style={styles.fgTexts}>
               <Text style={[styles.fgTitle, { color: COLORS.green.dark }]}>Vườn Hoa của tôi</Text>
               <Text style={[styles.fgSub, { color: COLORS.green.main }]}>
@@ -224,7 +228,7 @@ const styles = StyleSheet.create({
     borderRadius: 16, borderWidth: 1, padding: 14, marginBottom: 16,
   },
   fgLeft: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 },
-  fgEmoji: { fontSize: 32 },
+  fgImage: { width: 44, height: 44 },
   fgTexts: { flex: 1 },
   fgTitle: { fontSize: 15, fontWeight: '700' },
   fgSub: { fontSize: 12, marginTop: 2 },

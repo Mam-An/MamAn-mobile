@@ -37,7 +37,7 @@ export const FlowerSpeciesCard: React.FC<FlowerSpeciesCardProps> = ({
         styles.card,
         {
           backgroundColor: colors.surface,
-          borderColor: isFirst ? COLORS.yellow[300] ?? '#fcd34d' : colors.border,
+          borderColor: isFirst ? '#fcd34d' : colors.border,
           borderWidth: isFirst ? 2 : 1,
         },
       ]}
