@@ -14,19 +14,7 @@ const RESOURCE_EMOJI: Record<string, string> = {
   WATER: '💧', SUNLIGHT: '☀️', FERTILIZER: '🌿',
   AIR: '🌬️', LOVE: '💚', DEW: '✨',
 };
-const RESOURCE_LABEL: Record<string, string> = {
-  WATER: 'Nước', SUNLIGHT: 'Ánh sáng', FERTILIZER: 'Phân bón',
-  AIR: 'Không khí', LOVE: 'Yêu thương', DEW: 'Sương mai',
-};
-
-const REWARD_MESSAGES: Record<string, string> = {
-  WATER:      'Cây nhận được một giọt nước mát lành từ bạn 💧',
-  SUNLIGHT:   'Cây nhận được một chút ánh sáng dịu dàng từ bạn ☀️',
-  FERTILIZER: 'Cây có thêm dinh dưỡng để lớn lên 🌱',
-  AIR:        'Một làn gió nhẹ vừa ghé qua khu vườn 🍃',
-  LOVE:       'Cây nhận được một chút yêu thương từ bạn 💚',
-  DEW:        'Cây giữ lại giọt sương dịu dàng của hôm nay 🌿',
-};
+import { useTranslation } from 'react-i18next';
 
 export interface TaskCompleteResult {
   task: CareTask;
@@ -50,6 +38,7 @@ interface Props {
 }
 
 export const TaskCompleteModal: React.FC<Props> = ({ task, visible, onClose, onConfirm }) => {
+  const { t } = useTranslation();
   const [photo, setPhoto] = useState<SelectedImage | null>(null);
   const [note, setNote] = useState('');
   const [share, setShare] = useState(false);
@@ -118,7 +107,7 @@ export const TaskCompleteModal: React.FC<Props> = ({ task, visible, onClose, onC
     setErrorMsg('');
 
     if (task.verifyType === 'PHOTO_REQUIRED' && !photo) {
-      setErrorMsg('Nhiệm vụ này cần một bức ảnh để hoàn thành nhé.');
+      setErrorMsg(t('taskComplete.photoRequiredError'));
       return;
     }
 
@@ -140,7 +129,7 @@ export const TaskCompleteModal: React.FC<Props> = ({ task, visible, onClose, onC
         onClose();
       }, share ? 3000 : 2000);
     } catch (err: any) {
-      setErrorMsg(err?.message ?? 'Có lỗi xảy ra, vui lòng thử lại.');
+      setErrorMsg(err?.message ?? t('taskComplete.errorSave'));
     } finally {
       setLoading(false);
     }
@@ -152,7 +141,7 @@ export const TaskCompleteModal: React.FC<Props> = ({ task, visible, onClose, onC
 
   const needsPhoto = task.verifyType === 'PHOTO_REQUIRED' || task.verifyType === 'PHOTO_OPTIONAL';
   const photoRequired = task.verifyType === 'PHOTO_REQUIRED';
-  const rewardMsg = REWARD_MESSAGES[task.rewardResource] ?? '';
+  const rewardMsg = task.rewardResource ? t(`taskComplete.rewardMessages.${task.rewardResource}`) : '';
 
   if (success) {
     const didShare = sharedRef.current;
@@ -161,10 +150,10 @@ export const TaskCompleteModal: React.FC<Props> = ({ task, visible, onClose, onC
         <View style={styles.overlay}>
           <View style={styles.sheet}>
             <Text style={styles.successEmoji}>{didShare ? '🌻' : '🌱'}</Text>
-            <Text style={styles.successTitle}>Nhiệm vụ đã hoàn thành!</Text>
+            <Text style={styles.successTitle}>{t('taskComplete.successTitle')}</Text>
             <Text style={styles.successMsg}>
               {didShare
-                ? 'Khoảnh khắc nhỏ của bạn đã được gửi đến Vườn chung 🌻'
+                ? t('taskComplete.successShared')
                 : rewardMsg
               }
             </Text>
@@ -175,9 +164,9 @@ export const TaskCompleteModal: React.FC<Props> = ({ task, visible, onClose, onC
                   {RESOURCE_EMOJI[shareBonus.resourceType] ?? '🎁'}
                 </Text>
                 <View>
-                  <Text style={styles.bonusBadgeSuccessTitle}>Thưởng chia sẻ!</Text>
+                  <Text style={styles.bonusBadgeSuccessTitle}>{t('taskComplete.bonusShareTitle')}</Text>
                   <Text style={styles.bonusBadgeSuccessText}>
-                    +{shareBonus.bonusAmount} {RESOURCE_LABEL[shareBonus.resourceType] ?? shareBonus.resourceType}
+                    +{shareBonus.bonusAmount} {t(`resources.${shareBonus.resourceType}`)}
                   </Text>
                 </View>
               </View>
@@ -186,8 +175,8 @@ export const TaskCompleteModal: React.FC<Props> = ({ task, visible, onClose, onC
               <View style={styles.bonusBadgeSuccess}>
                 <Text style={styles.bonusBadgeSuccessIcon}>🎁</Text>
                 <View>
-                  <Text style={styles.bonusBadgeSuccessTitle}>Thưởng chia sẻ!</Text>
-                  <Text style={styles.bonusBadgeSuccessText}>+5 tài nguyên đã được thêm vào cây</Text>
+                  <Text style={styles.bonusBadgeSuccessTitle}>{t('taskComplete.bonusShareTitle')}</Text>
+                  <Text style={styles.bonusBadgeSuccessText}>{t('taskComplete.bonusShareFallback')}</Text>
                 </View>
               </View>
             )}
@@ -204,7 +193,7 @@ export const TaskCompleteModal: React.FC<Props> = ({ task, visible, onClose, onC
           <View style={styles.sheet}>
             <Text style={styles.title}>{task.title}</Text>
             <Text style={styles.subtitle}>
-              Bạn đã hoàn thành nhiệm vụ này rồi chứ?{'\n'}Hãy xác nhận để nhận thưởng nhé 🌱
+              {t('taskComplete.selfConfirmText')}
             </Text>
             {errorMsg ? <Text style={styles.error}>{errorMsg}</Text> : null}
             <TouchableOpacity
@@ -214,11 +203,11 @@ export const TaskCompleteModal: React.FC<Props> = ({ task, visible, onClose, onC
             >
               {loading
                 ? <ActivityIndicator color="#fff" />
-                : <Text style={styles.btnPrimaryText}>Hoàn thành ✓</Text>
+                : <Text style={styles.btnPrimaryText}>{t('taskComplete.btnComplete')}</Text>
               }
             </TouchableOpacity>
             <TouchableOpacity style={styles.btnGhost} onPress={handleClose} disabled={loading}>
-              <Text style={styles.btnGhostText}>Hủy</Text>
+              <Text style={styles.btnGhostText}>{t('taskComplete.btnCancel')}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -259,37 +248,37 @@ export const TaskCompleteModal: React.FC<Props> = ({ task, visible, onClose, onC
             >
 
                 <Text style={styles.title}>
-                  {photoRequired ? 'Lưu lại khoảnh khắc này 📷' : task.title}
+                  {photoRequired ? t('taskComplete.titlePhotoRequired') : task.title}
                 </Text>
                 <Text style={styles.subtitle}>
                   {photoRequired
-                    ? 'Nhiệm vụ này cần một bức ảnh nhỏ để hoàn thành.\nBạn không cần chụp mặt hoặc thông tin cá nhân.'
-                    : 'Bạn có muốn thêm một bức ảnh kỷ niệm không?'}
+                    ? t('taskComplete.subtitlePhotoRequired')
+                    : t('taskComplete.subtitlePhotoOptional')}
                 </Text>
 
                 {photo ? (
                   <View style={styles.previewWrap}>
                     <Image source={{ uri: photo.uri }} style={styles.preview} resizeMode="cover" />
                     <TouchableOpacity style={styles.changePhoto} onPress={handleRemovePhoto}>
-                      <Text style={styles.changePhotoText}>✕ Xóa ảnh</Text>
+                      <Text style={styles.changePhotoText}>{t('taskComplete.removePhoto')}</Text>
                     </TouchableOpacity>
                   </View>
                 ) : (
                   <View style={styles.pickerRow}>
                     <TouchableOpacity style={styles.pickerBtn} onPress={handlePickCamera}>
                       <Text style={styles.pickerIcon}>📷</Text>
-                      <Text style={styles.pickerLabel}>Chụp ảnh</Text>
+                      <Text style={styles.pickerLabel}>{t('taskComplete.takePhoto')}</Text>
                     </TouchableOpacity>
                     <TouchableOpacity style={styles.pickerBtn} onPress={handlePickLibrary}>
                       <Text style={styles.pickerIcon}>🖼️</Text>
-                      <Text style={styles.pickerLabel}>Thư viện</Text>
+                      <Text style={styles.pickerLabel}>{t('taskComplete.library')}</Text>
                     </TouchableOpacity>
                   </View>
                 )}
 
                 <TextInput
                   style={styles.noteInput}
-                  placeholder="Viết một dòng ngắn nếu bạn muốn..."
+                  placeholder={t('taskComplete.notePlaceholder')}
                   placeholderTextColor={COLORS.text.muted}
                   value={note}
                   onChangeText={(t) => setNote(t.slice(0, 300))}
@@ -307,8 +296,8 @@ export const TaskCompleteModal: React.FC<Props> = ({ task, visible, onClose, onC
 
                 <View style={[styles.shareRow, share && styles.shareRowActive]}>
                   <View style={styles.flex}>
-                    <Text style={styles.shareLabel}>Chia sẻ lên Vườn chung 🌻</Text>
-                    <Text style={styles.shareHint}>Ẩn danh — tên bạn sẽ không hiển thị</Text>
+                    <Text style={styles.shareLabel}>{t('taskComplete.shareLabel')}</Text>
+                    <Text style={styles.shareHint}>{t('taskComplete.shareHint')}</Text>
                     {photo ? (
                       <Animated.View
                         style={[
@@ -320,14 +309,14 @@ export const TaskCompleteModal: React.FC<Props> = ({ task, visible, onClose, onC
                           {RESOURCE_EMOJI[task.rewardResource] ?? '🎁'}
                         </Text>
                         <Text style={styles.shareBonusText}>
-                          +5 {RESOURCE_LABEL[task.rewardResource] ?? 'tài nguyên'} khi chia sẻ
+                          {t('taskComplete.shareBonusInfo', { resource: t(`resources.${task.rewardResource}`) })}
                         </Text>
                       </Animated.View>
                     ) : (
                       <Animated.View style={styles.shareBonusBadgeDisabled}>
                         <Text style={styles.shareBonusEmoji}>📷</Text>
                         <Text style={styles.shareBonusTextDisabled}>
-                          Thêm ảnh để mở khóa +5 thưởng chia sẻ
+                          {t('taskComplete.shareBonusHint')}
                         </Text>
                       </Animated.View>
                     )}
@@ -354,7 +343,7 @@ export const TaskCompleteModal: React.FC<Props> = ({ task, visible, onClose, onC
                 >
                   {loading
                     ? <ActivityIndicator color="#fff" />
-                    : <Text style={styles.btnPrimaryText}>Hoàn thành nhiệm vụ ✓</Text>
+                    : <Text style={styles.btnPrimaryText}>{t('taskComplete.btnCompleteTask')}</Text>
                   }
                 </TouchableOpacity>
 
@@ -368,17 +357,17 @@ export const TaskCompleteModal: React.FC<Props> = ({ task, visible, onClose, onC
                         setSuccess(true);
                         setTimeout(() => { reset(); onClose(); }, 1500);
                       } catch (err: any) {
-                        setErrorMsg(err?.message ?? 'Có lỗi xảy ra, vui lòng thử lại.');
+                        setErrorMsg(err?.message ?? t('taskComplete.errorSave'));
                       } finally { setLoading(false); }
                     }}
                     disabled={loading}
                   >
-                    <Text style={styles.btnGhostText}>Hoàn thành không cần ảnh</Text>
+                    <Text style={styles.btnGhostText}>{t('taskComplete.btnCompleteNoPhoto')}</Text>
                   </TouchableOpacity>
                 )}
 
                 <TouchableOpacity style={styles.btnGhost} onPress={handleClose} disabled={loading}>
-                  <Text style={styles.btnGhostText}>Hủy</Text>
+                  <Text style={styles.btnGhostText}>{t('taskComplete.btnCancel')}</Text>
                 </TouchableOpacity>
             </View>
 

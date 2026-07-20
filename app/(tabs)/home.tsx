@@ -24,6 +24,7 @@ import { formatRelativeTime } from '../../src/utils/date';
 import { useNotifications } from '../../src/hooks/useNotifications';
 import { TaskCompleteResult, ShareBonusInfo } from '../../src/components/task/TaskCompleteModal';
 import { HarvestButton } from '../../src/features/achievements/components/HarvestButton';
+import { useTranslation } from 'react-i18next';
 
 const SectionHeader: React.FC<{
   title: string;
@@ -43,6 +44,7 @@ const SectionHeader: React.FC<{
 
 export default function Home() {
   const { user } = useAuth();
+  const { t } = useTranslation();
   const {
     plant, stage, stageProgress,
     isLoading: plantLoading,
@@ -121,22 +123,22 @@ export default function Home() {
     careEffectRef.current?.trigger(resourceType);
   };
 
-  if (plantLoading) return <LoadingView message="Đang tải vườn của bạn..." />;
+  if (plantLoading) return <LoadingView message={t('home.loading')} />;
 
   if (hasNoPlant) {
     return (
       <ThemedScreen showNightEffects>
         <View style={[styles.noPlantContainer, { padding: 20 }]}>
           <Companion context="no_plant" style={{ marginBottom: 16 }} />
-          <RNText style={[styles.noPlantTitle, { color: colors.text }]}>Bạn chưa có cây nào</RNText>
+          <RNText style={[styles.noPlantTitle, { color: colors.text }]}>{t('home.noPlantTitle')}</RNText>
           <RNText style={[styles.noPlantDesc, { color: colors.textMuted }]}>
-            Hãy chọn một loại hoa để bắt đầu hành trình chăm sóc của bạn.
+            {t('home.noPlantDesc')}
           </RNText>
           <TouchableOpacity
             style={[styles.startBtn, { backgroundColor: colors.primary }]}
             onPress={() => router.push('/select-flower')}
           >
-            <RNText style={[styles.startBtnText, { color: colors.surface }]}>🌸 Chọn hoa để bắt đầu</RNText>
+            <RNText style={[styles.startBtnText, { color: colors.surface }]}>{t('home.noPlantBtn')}</RNText>
           </TouchableOpacity>
         </View>
       </ThemedScreen>
@@ -153,10 +155,10 @@ export default function Home() {
         <View style={styles.topBar}>
           <View>
             <Text style={[styles.greeting, { color: colors.text }]}>
-              Xin chào, {user?.fullName?.split(' ').pop() ?? 'bạn'} 👋
+              {t('home.greeting', { name: user?.fullName?.split(' ').pop() ?? '' })}
             </Text>
             <Text style={[styles.greetingSubtitle, { color: colors.textMuted }]}>
-              {isNight ? 'Một buổi tối bình yên nhé 🌙' : 'Hôm nay mình chăm cây một chút nhé 🌿'}
+              {isNight ? t('home.greetingNight') : t('home.greetingDay')}
             </Text>
           </View>
           <TouchableOpacity
@@ -213,7 +215,7 @@ export default function Home() {
               </View>
 
               <View style={[styles.careBtn, { backgroundColor: colors.primary }]}>
-                <Text style={styles.careBtnText}>Chăm cây hôm nay</Text>
+                <Text style={styles.careBtnText}>{t('home.careBtn')}</Text>
               </View>
 
               {/* Streak */}
@@ -221,12 +223,12 @@ export default function Home() {
                 {plant.streakCount === 0 ? (
                   <>
                     <Text style={styles.streakEmoji}>✨</Text>
-                    <Text style={[styles.streakText, { color: colors.primary }]}>Hành trình vừa bắt đầu</Text>
+                    <Text style={[styles.streakText, { color: colors.primary }]}>{t('home.streakStart')}</Text>
                   </>
                 ) : (
                   <>
                     <Text style={styles.streakEmoji}>🌱</Text>
-                    <Text style={[styles.streakText, { color: colors.primary }]}>Bạn đã quay lại {plant.streakCount} ngày</Text>
+                    <Text style={[styles.streakText, { color: colors.primary }]}>{t('home.streakDays', { count: plant.streakCount })}</Text>
                   </>
                 )}
               </View>
@@ -250,18 +252,18 @@ export default function Home() {
             <Modal visible={renameVisible} transparent animationType="fade">
               <View style={styles.modalOverlay}>
                 <View style={styles.modalContent}>
-                  <Text style={styles.modalTitle}>Đặt tên cho cây</Text>
+                  <Text style={styles.modalTitle}>{t('home.renamePlantTitle')}</Text>
                   <TextInput
                     style={styles.modalInput}
                     value={newName}
                     onChangeText={setNewName}
-                    placeholder="Ví dụ: Mầm Nhỏ, Bé Nắng..."
+                    placeholder={t('home.renamePlaceholder')}
                     autoFocus
                     maxLength={50}
                   />
                   <View style={styles.modalActions}>
                     <TouchableOpacity onPress={() => setRenameVisible(false)} style={styles.modalBtn}>
-                      <Text style={styles.modalCancel}>Hủy</Text>
+                      <Text style={styles.modalCancel}>{t('common.cancel')}</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
                       style={styles.modalBtn}
@@ -272,7 +274,7 @@ export default function Home() {
                         setRenameVisible(false);
                       }}
                     >
-                      <Text style={styles.modalSave}>Lưu</Text>
+                      <Text style={styles.modalSave}>{t('common.save')}</Text>
                     </TouchableOpacity>
                   </View>
                 </View>
@@ -287,8 +289,8 @@ export default function Home() {
             <View style={styles.harvestBannerLeft}>
               <Text style={styles.harvestBannerEmoji}>🌸</Text>
               <View>
-                <Text style={styles.harvestBannerTitle}>Hoa đã nở rồi!</Text>
-                <Text style={styles.harvestBannerSub}>Sẵn sàng thu hoạch vào bộ sưu tập</Text>
+                <Text style={styles.harvestBannerTitle}>{t('home.harvestTitle')}</Text>
+                <Text style={styles.harvestBannerSub}>{t('home.harvestSub')}</Text>
               </View>
             </View>
             <HarvestButton
@@ -309,7 +311,7 @@ export default function Home() {
         {/* ── Resources ── */}
         {plant && (
           <View style={styles.section}>
-            <SectionHeader title="Tài nguyên tích lũy" textColor={colors.text} />
+            <SectionHeader title={t('home.resourcesTitle')} textColor={colors.text} />
             <ResourceGrid resources={plant.resources} />
           </View>
         )}
@@ -321,25 +323,25 @@ export default function Home() {
           activeOpacity={0.85}
         >
           <View style={styles.calmLeft}>
-            <Text style={[styles.calmTitle, { color: colors.text }]}>Góc yên 🌿</Text>
+            <Text style={[styles.calmTitle, { color: colors.text }]}>{t('home.calmTitle')}</Text>
             <Text style={[styles.calmDesc, { color: colors.textMuted }]}>
-              Thở, thư giãn hoặc học cùng Mầm An.{'\n'}Cây sẽ lớn lên theo từng phút bạn dành cho bản thân.
+              {t('home.calmDesc')}
             </Text>
           </View>
           <View style={[styles.calmBtn, { backgroundColor: colors.primary }]}>
-            <Text style={styles.calmBtnText}>Bắt đầu</Text>
+            <Text style={styles.calmBtnText}>{t('home.calmStart')}</Text>
           </View>
         </TouchableOpacity>
 
         <View style={styles.section}>
           <SectionHeader
-            title="Nhiệm vụ hôm nay"
-            actionLabel="Xem tất cả →"
+            title={t('home.tasksTodayTitle')}
+            actionLabel={t('home.viewAll')}
             onAction={() => router.push('/(tabs)/tasks')}
             textColor={colors.text}
           />
           {tasksLoading ? (
-            <Text style={styles.loadingText}>Đang tải nhiệm vụ...</Text>
+            <Text style={styles.loadingText}>{t('home.loadingTasks')}</Text>
           ) : (
             <View style={{ gap: 16 }}>
               {/* Danh sách task chờ */}
@@ -358,7 +360,7 @@ export default function Home() {
                       onPress={() => router.push('/(tabs)/tasks')}
                     >
                       <Text style={[styles.moreBtnText, { color: colors.primary }]}>
-                        +{pendingTasks.length - 2} nhiệm vụ nữa đang chờ
+                        {t('home.moreTasksWait', { count: pendingTasks.length - 2 })}
                       </Text>
                     </TouchableOpacity>
                   )}
@@ -368,7 +370,7 @@ export default function Home() {
               {/* Hành trình hôm nay */}
               {completedTasks.length > 0 && (
                 <View style={[styles.journeyCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-                  <Text style={[styles.journeyTitle, { color: colors.text }]}>Hôm nay bạn đã chăm mình bằng:</Text>
+                  <Text style={[styles.journeyTitle, { color: colors.text }]}>{t('home.journeyTitle')}</Text>
                   <View style={styles.journeyList}>
                     {completedTasks.map((task) => (
                       <View key={task.id} style={styles.journeyRow}>
@@ -380,7 +382,7 @@ export default function Home() {
                   {pendingTasks.length === 0 && (
                     <View style={[styles.journeySummaryBox, { borderTopColor: colors.border }]}>
                       <Text style={[styles.journeySummaryText, { color: colors.text }]}>
-                        Hôm nay bạn đã làm {completedTasks.length} việc nhỏ cho bản thân. Vậy là tốt rồi 💚
+                        {t('home.journeySummary', { count: completedTasks.length })}
                       </Text>
                     </View>
                   )}
@@ -392,7 +394,7 @@ export default function Home() {
                 <View style={[styles.emptyTasks, { backgroundColor: colors.surface }]}>
                   <Text style={styles.emptyIcon}>🎉</Text>
                   <Text style={[styles.emptyText, { color: colors.textMuted }]}>
-                    Bạn chưa có nhiệm vụ nào cho hôm nay!
+                    {t('home.emptyTasks')}
                   </Text>
                 </View>
               )}
@@ -403,7 +405,7 @@ export default function Home() {
         {/* ── Garden update ── */}
         {latestUpdate && (
           <View style={styles.section}>
-            <SectionHeader title="Cập nhật từ nhà vườn 📸" textColor={colors.text} />
+            <SectionHeader title={t('home.gardenUpdateTitle')} textColor={colors.text} />
             <View style={[styles.updateCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
               {latestUpdate.imageUrl ? (
                 <Image
@@ -416,7 +418,7 @@ export default function Home() {
               ) : null}
               <View style={[styles.updateInfo, { opacity: (latestUpdate.imageUrl && !gardenImgLoaded) ? 0 : 1 }]}>
                 <Text style={[styles.updateNote, { color: colors.text }]} numberOfLines={2}>
-                  {latestUpdate.note ?? 'Cây của bạn đang lớn lên từng ngày...'}
+                  {latestUpdate.note ?? t('home.gardenUpdateDesc')}
                 </Text>
                 <Text style={[styles.updateTime, { color: colors.textMuted }]}>
                   {formatRelativeTime(latestUpdate.createdAt)}

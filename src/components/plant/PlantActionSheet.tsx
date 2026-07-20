@@ -7,6 +7,7 @@ import {
 import { PlantResourceType } from '../../types/plant.type';
 import { RESOURCES } from '../../constants/resources';
 import { COLORS } from '../../constants/colors';
+import { useTranslation } from 'react-i18next';
 
 export const ACTION_COST = 5;
 
@@ -45,6 +46,7 @@ const ActionButton: React.FC<{
   const enough = amount >= ACTION_COST;
   const resource = RESOURCES[type];
   const shakeAnim = useRef(new Animated.Value(0)).current;
+  const { t } = useTranslation();
 
   const handlePress = () => {
     if (!enough) {
@@ -85,7 +87,7 @@ const ActionButton: React.FC<{
           <RNText style={styles.actionEmoji}>{RESOURCE_EMOJI[type]}</RNText>
         )}
         <Text style={[styles.actionLabel, !enough && styles.textMuted]}>
-          {ACTION_LABEL[type]}
+          {t(`home.action${type}`)}
         </Text>
 
         <View style={styles.amountRow}>
@@ -121,6 +123,7 @@ export const PlantActionSheet: React.FC<PlantActionSheetProps> = ({
   const slideAnim = useRef(new Animated.Value(400)).current;
   const fadeAnim  = useRef(new Animated.Value(0)).current;
   const [feedback, setFeedback] = useState<{ type: PlantResourceType } | null>(null);
+  const { t } = useTranslation();
 
   useEffect(() => {
     if (visible) {
@@ -161,9 +164,9 @@ export const PlantActionSheet: React.FC<PlantActionSheetProps> = ({
               <View style={styles.handle} />
 
               {/* Header */}
-              <Text style={styles.title}>Chăm sóc cây của bạn 🌱</Text>
+              <Text style={styles.title}>{t('home.actionSheetTitle')}</Text>
               <Text style={styles.subtitle}>
-                Mỗi hành động tiêu {ACTION_COST} tài nguyên. Hoàn thành nhiệm vụ để tích lũy thêm!
+                {t('home.actionSheetDesc', { cost: ACTION_COST })}
               </Text>
 
               {/* Feedback khi không đủ tài nguyên */}
@@ -171,8 +174,10 @@ export const PlantActionSheet: React.FC<PlantActionSheetProps> = ({
                 <Animated.View style={styles.feedbackBox}>
                   <RNText style={styles.feedbackIcon}>😢</RNText>
                   <Text style={styles.feedbackText}>
-                    Chưa đủ {RESOURCES[feedback.type].label} để {ACTION_LABEL[feedback.type].toLowerCase()}.{'\n'}
-                    Hoàn thành nhiệm vụ để tích lũy thêm nhé!
+                    {t('home.actionSheetNotEnough', {
+                      resource: t(`resources.${feedback.type}`),
+                      action: t(`home.action${feedback.type}`).toLowerCase(),
+                    })}
                   </Text>
                 </Animated.View>
               )}
@@ -191,7 +196,7 @@ export const PlantActionSheet: React.FC<PlantActionSheetProps> = ({
               </View>
 
               <TouchableOpacity style={styles.closeBtn} onPress={onClose}>
-                <Text style={styles.closeBtnText}>Đóng</Text>
+                <Text style={styles.closeBtnText}>{t('common.close')}</Text>
               </TouchableOpacity>
             </Animated.View>
           </TouchableWithoutFeedback>

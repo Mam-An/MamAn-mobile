@@ -17,12 +17,20 @@ import { useTimeTheme } from '../../src/contexts/TimeThemeContext';
 import { AppThemeMode } from '../../src/types/theme.type';
 import { COLORS } from '../../src/constants/colors';
 import { PLANT_STAGES } from '../../src/constants/plantStages';
+import { useTranslation } from 'react-i18next';
+import { useLanguage } from '../../src/contexts/LanguageContext';
 
-const FAREWELL_MESSAGES = [
+const FAREWELL_MESSAGES_VI = [
   'Bạn muốn chào tạm biệt rồi sao? 🥺\nCây vẫn sẽ nhớ bạn mỗi ngày...',
   'Ôi không! Đừng đi vội mà 🌿\nCây đang chờ được chăm sóc tiếp đó!',
   'Tạm biệt nhé bạn ơi 🍃\nHẹn gặp lại, cây luôn ở đây chờ bạn~',
   'Nghỉ ngơi một chút cũng được 😊\nNhưng đừng quên quay lại chăm mình nha!',
+];
+const FAREWELL_MESSAGES_EN = [
+  'Saying goodbye already? 🥺\nYour plant will miss you every day...',
+  'Oh no! Don\'t go yet 🌿\nYour plant is waiting to be cared for!',
+  'Goodbye for now 🍃\nSee you soon, the plant is always here for you~',
+  'A little rest is fine 😊\nBut don\'t forget to come back and care for yourself!',
 ];
 
 const Divider = () => {
@@ -76,7 +84,10 @@ const LogoutModal: React.FC<{
   onConfirm: () => void;
 }> = ({ visible, onCancel, onConfirm }) => {
   const { colors } = useTimeTheme();
-  const msg = FAREWELL_MESSAGES[Math.floor(Math.random() * FAREWELL_MESSAGES.length)];
+  const { t } = useTranslation();
+  const { isEnglish } = useLanguage();
+  const messages = isEnglish ? FAREWELL_MESSAGES_EN : FAREWELL_MESSAGES_VI;
+  const msg = messages[Math.floor(Math.random() * messages.length)];
   return (
     <Modal transparent animationType="fade" visible={visible} onRequestClose={onCancel}>
       <Pressable style={styles.modalBackdrop} onPress={onCancel}>
@@ -94,17 +105,17 @@ const LogoutModal: React.FC<{
             <Text style={[styles.bubbleText, { color: colors.text }]}>{msg}</Text>
           </View>
 
-          <Text style={[styles.modalTitle, { color: colors.text }]}>Đăng xuất?</Text>
+          <Text style={[styles.modalTitle, { color: colors.text }]}>{t('profile.logoutTitle')}</Text>
           <Text style={[styles.modalSub, { color: colors.textMuted }]}>
-            Bạn vẫn có thể quay lại bất cứ lúc nào 🌱
+            {t('profile.logoutSub')}
           </Text>
 
           <View style={styles.modalBtns}>
             <TouchableOpacity style={[styles.btnCancel, { backgroundColor: colors.surfaceSoft }]} onPress={onCancel} activeOpacity={0.8}>
-              <Text style={[styles.btnCancelText, { color: colors.text }]}>Ở lại chăm cây</Text>
+              <Text style={[styles.btnCancelText, { color: colors.text }]}>{t('profile.stayBtn')}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={[styles.btnConfirm, { backgroundColor: '#EF4444' }]} onPress={onConfirm} activeOpacity={0.8}>
-              <Text style={[styles.btnConfirmText, { color: '#ffffff' }]}>Tạm biệt 👋</Text>
+              <Text style={[styles.btnConfirmText, { color: '#ffffff' }]}>{t('profile.leaveBtn')}</Text>
             </TouchableOpacity>
           </View>
         </Pressable>
@@ -112,6 +123,7 @@ const LogoutModal: React.FC<{
     </Modal>
   );
 };
+
 
 const ChoiceCard: React.FC<{
   selected: boolean;
@@ -148,14 +160,16 @@ export default function Profile() {
   const { plant, isLoading } = useVirtualPlant();
   const { data: entitlements } = useMyEntitlements();
   const { settings, toggleTimeTheme, toggleNightEffects, setThemeMode, colors, isNight } = useTimeTheme();
+  const { t } = useTranslation();
+  const { toggleLanguage, isEnglish } = useLanguage();
   const [flowerChoice, setFlowerChoice] = useState<'ship' | 'donate' | null>(null);
   const [notifEnabled, setNotifEnabled] = useState(true);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
 
   const THEME_MODE_OPTIONS: { mode: AppThemeMode; label: string; desc: string }[] = [
-    { mode: 'AUTO', label: 'Theo thời gian', desc: 'Tự đổi màu theo buổi sáng/chiều/tối' },
-    { mode: 'LIGHT', label: 'Luôn sáng', desc: 'Tone xanh lá kem sáng' },
-    { mode: 'DARK', label: 'Luôn tối', desc: 'Khu vườn ban đêm' },
+    { mode: 'AUTO', label: t('profile.themeAuto'), desc: t('profile.themeAutoDesc') },
+    { mode: 'LIGHT', label: t('profile.themeLight'), desc: t('profile.themeLightDesc') },
+    { mode: 'DARK', label: t('profile.themeDark'), desc: t('profile.themeDarkDesc') },
   ];
 
   const handleLogout = () => setShowLogoutModal(true);
@@ -168,7 +182,7 @@ export default function Profile() {
   if (isLoading) return <LoadingView />;
 
   const stageInfo = plant ? PLANT_STAGES[plant.status] : null;
-  const initials = (user?.fullName ?? 'B')
+  const initials = (user?.fullName ?? t('common.you'))
     .split(' ')
     .map((w) => w[0])
     .slice(-2)
@@ -205,7 +219,7 @@ export default function Profile() {
             </View>
           </View>
 
-          <Text style={styles.heroName}>{user?.fullName ?? 'Bạn'}</Text>
+          <Text style={styles.heroName}>{user?.fullName ?? t('common.you')}</Text>
           <Text style={styles.heroEmail}>{user?.email}</Text>
 
           <View style={styles.heroBadge}>
@@ -216,19 +230,19 @@ export default function Profile() {
             <View style={styles.statsRow}>
               <StatBadge
                 value={stageInfo?.label ?? '—'}
-                label="Giai đoạn"
+                label={t('profile.stageBadge')}
                 color="#fff"
               />
               <View style={styles.statDivider} />
               <StatBadge
                 value={plant.growthPoint ?? 0}
-                label="Điểm phát triển"
+                label={t('profile.growthBadge')}
                 color="#fff"
               />
               <View style={styles.statDivider} />
               <StatBadge
                 value={plant.realPlant ? '✓' : '—'}
-                label="Cây thật"
+                label={t('profile.realPlantBadge')}
                 color="#fff"
               />
             </View>
@@ -239,12 +253,12 @@ export default function Profile() {
 
           {plant && (
             <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-              <Text style={[styles.cardTitle, { color: colors.textMuted }]}>🌱 Cây đang trồng</Text>
+              <Text style={[styles.cardTitle, { color: colors.textMuted }]}>{t('profile.currentPlantTitle')}</Text>
               <View style={styles.plantRow}>
                 <PlantAvatar status={plant.status} size="sm" />
                 <View style={styles.plantInfo}>
                   <Text style={[styles.plantName, { color: colors.text }]}>
-                    {plant.nickname ?? 'Cây chưa đặt tên'}
+                    {plant.nickname ?? t('profile.noPlantName')}
                   </Text>
                   <Text style={[styles.plantDetail, { color: colors.textMuted }]}>
                     {plant.flowerType.name} · {stageInfo?.label}
@@ -260,14 +274,14 @@ export default function Profile() {
           )}
 
           <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-            <Text style={[styles.cardTitle, { color: colors.textMuted }]}>🌑 Giao diện</Text>
+            <Text style={[styles.cardTitle, { color: colors.textMuted }]}>{t('profile.themeTitle')}</Text>
             <Text style={[styles.themeHint, { color: colors.textMuted }]}>
-              Buổi tối, khu vườn sẽ dịu lại và có vài vì sao nhỏ để bạn thư giãn hơn.
+              {t('profile.themeHint')}
             </Text>
 
             <SettingRow
               icon="⏰"
-              label="Tự đổi giao diện theo thời gian"
+              label={t('profile.autoTheme')}
               right={
                 <Switch
                   value={settings.enableTimeTheme}
@@ -280,7 +294,7 @@ export default function Profile() {
             <Divider />
             <SettingRow
               icon="✨"
-              label="Hiệu ứng sao đêm"
+              label={t('profile.nightEffect')}
               right={
                 <Switch
                   value={settings.enableNightEffects}
@@ -291,7 +305,7 @@ export default function Profile() {
               }
             />
             <Divider />
-            <Text style={[styles.themeModeLabel, { color: colors.textMuted }]}>Chế độ giao diện</Text>
+            <Text style={[styles.themeModeLabel, { color: colors.textMuted }]}>{t('profile.themeModeLabel')}</Text>
             <View style={styles.themeModeRow}>
               {THEME_MODE_OPTIONS.map((opt) => (
                 <TouchableOpacity
@@ -318,10 +332,10 @@ export default function Profile() {
           </View>
 
           <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-            <Text style={[styles.cardTitle, { color: colors.textMuted }]}>⚙️ Cài đặt</Text>
+            <Text style={[styles.cardTitle, { color: colors.textMuted }]}>{t('profile.settingsTitle')}</Text>
             <SettingRow
               icon="🔔"
-              label="Thông báo nhắc nhở"
+              label={t('profile.notifications')}
               right={
                 <Switch
                   value={notifEnabled}
@@ -334,13 +348,13 @@ export default function Profile() {
             <Divider />
             <SettingRow
               imageIcon={require('../../assets/journey.png')}
-              label="Hành trình trưởng thành"
+              label={t('profile.journey')}
               onPress={() => router.push('/achievements' as any)}
             />
             <Divider />
             <SettingRow
               icon="🎁"
-              label="Gói dịch vụ của tôi"
+              label={t('profile.packages')}
               onPress={() => router.push('/packages')}
             />
             {entitlements?.hasRealPlantOrder && (
@@ -348,24 +362,39 @@ export default function Profile() {
                 <Divider />
                 <SettingRow
                   icon="📍"
-                  label="Thông tin nhận cây / quà tặng"
+                  label={t('profile.shippingInfo')}
                   onPress={() => router.push('/shipping-info')}
                 />
               </>
             )}
             <Divider />
+            <SettingRow icon="ℹ️" label={t('profile.aboutApp')} onPress={() => {}} />
+          </View>
 
-            <SettingRow icon="ℹ️" label="Về ứng dụng" onPress={() => {}} />
+          <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <Text style={[styles.cardTitle, { color: colors.textMuted }]}>{t('profile.languageTitle')}</Text>
+            <SettingRow
+              icon={isEnglish ? '🇻🇳' : '🇬🇧'}
+              label={isEnglish ? t('profile.languageToggle') : t('profile.languageToggle')}
+              right={
+                <Switch
+                  value={isEnglish}
+                  onValueChange={toggleLanguage}
+                  trackColor={{ true: colors.primary, false: colors.border }}
+                  thumbColor={'#fff'}
+                />
+              }
+            />
           </View>
 
           <View style={[styles.disclaimer, { backgroundColor: colors.surfaceSoft }]}>
             <Text style={[styles.disclaimerText, { color: colors.textMuted }]}>
-              🌿 Garden Mobile hỗ trợ self-care và không thay thế tư vấn chuyên gia sức khỏe tâm thần.
+            {t('profile.disclaimer')}
             </Text>
           </View>
 
           <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout} activeOpacity={0.8}>
-            <Text style={styles.logoutText}>Đăng xuất</Text>
+            <Text style={styles.logoutText}>{t('profile.logout')}</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>

@@ -7,6 +7,7 @@ import { COLORS } from '../../constants/colors';
 import { formatDate } from '../../utils/date';
 import { PLANT_STAGES } from '../../constants/plantStages';
 import { PlantFeedbackSection, PlantReactionBadge } from '../plant/PlantFeedbackSection';
+import { useTranslation } from 'react-i18next';
 
 const STATUS_EMOJI: Record<PlantStatus, string> = {
   SEED: '🌰', SPROUT: '🌱', GROWING: '🌿',
@@ -23,12 +24,13 @@ const TimelineImage: React.FC<{
   uri, fallbackEmoji, surfaceSoft, textMuted, onLoad
 }) => {
   const [errored, setErrored] = useState(false);
+  const { t } = useTranslation();
 
   if (errored) {
     return (
       <View style={[styles.imagePlaceholder, { backgroundColor: surfaceSoft }]}>
         <Text style={styles.imageFallbackEmoji}>{fallbackEmoji}</Text>
-        <Text style={[styles.imagePlaceholderText, { color: textMuted }]}>Ảnh chưa có</Text>
+        <Text style={[styles.imagePlaceholderText, { color: textMuted }]}>{t('timeline.noImageText')}</Text>
       </View>
     );
   }
@@ -59,6 +61,7 @@ export const TimelineItem: React.FC<TimelineItemProps> = ({
 }) => {
   const { colors } = useTimeTheme();
   const [imgLoaded, setImgLoaded] = useState(false);
+  const { t } = useTranslation();
 
   const stageInfo = PLANT_STAGES[update.status];
   const stageEmoji = STATUS_EMOJI[update.status];
@@ -103,7 +106,7 @@ export const TimelineItem: React.FC<TimelineItemProps> = ({
 
             <View style={[styles.badge, { backgroundColor: stageColor + '22' }]}>
               <Text style={[styles.badgeText, { color: stageColor }]}>
-                {stageInfo?.label ?? update.status}
+                {t(`stages.${update.status}.label`)}
               </Text>
             </View>
 
@@ -119,7 +122,7 @@ export const TimelineItem: React.FC<TimelineItemProps> = ({
               <View style={[styles.healthBox, { backgroundColor: colors.surfaceSoft }]}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
                   <Image source={require('../../../assets/farmer.png')} style={{ width: 20, height: 20, borderRadius: 10 }} />
-                  <Text style={[styles.healthLabel, { color: colors.primary }]}>Ghi chú từ nhà vườn</Text>
+                  <Text style={[styles.healthLabel, { color: colors.primary }]}>{t('timeline.gardenNoteLabel')}</Text>
                 </View>
                 <Text style={[styles.healthNote, { color: colors.text }]}>{update.healthNote}</Text>
               </View>

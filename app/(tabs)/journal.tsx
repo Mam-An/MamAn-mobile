@@ -18,6 +18,7 @@ import { COLORS } from '../../src/constants/colors';
 import { formatDate } from '../../src/utils/date';
 import { useMyEntitlements } from '../../src/hooks/usePlans';
 import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 
 const NEGATIVE_MOODS: MoodType[] = ['SAD', 'ANXIOUS', 'TIRED'];
 
@@ -26,6 +27,7 @@ const JournalItem: React.FC<{
   colors: ReturnType<typeof useTimeTheme>['colors'];
 }> = ({ item, colors }) => {
   const [imgLoaded, setImgLoaded] = useState(false);
+  const { t } = useTranslation();
   const option = getMoodOption(item.mood);
   return (
     <View style={[
@@ -43,7 +45,7 @@ const JournalItem: React.FC<{
         ) : null}
         <View style={[hStyles.info, { opacity: (option && !imgLoaded) ? 0 : 1 }]}>
           <Text style={[hStyles.label, { color: colors.text }]}>
-            {option?.label ?? item.mood}
+            {option ? t(`journal.moods.${option.value.toLowerCase()}`) : item.mood}
           </Text>
           <Text style={[hStyles.date, { color: colors.textMuted }]}>
             {formatDate(item.createdAt, 'DD/MM/YYYY · HH:mm')}
@@ -86,6 +88,7 @@ export default function Journal() {
   const { data: entitlements } = useMyEntitlements();
   const router = useRouter();
   const { colors } = useTimeTheme();
+  const { t } = useTranslation();
   const [selectedMood, setSelectedMood] = useState<MoodType | undefined>(undefined);
   const [note, setNote] = useState('');
   const [useAi, setUseAi] = useState(false);
@@ -109,21 +112,20 @@ export default function Journal() {
 
   const handleSave = async () => {
     if (!selectedMood) {
-      Alert.alert('', 'Bạn hãy chọn một cảm xúc gần với hôm nay nhé.');
+      Alert.alert('', t('journal.selectMoodAlert'));
       return;
     }
     try {
-
       await createJournal({ mood: selectedMood, note });
       setSelectedMood(undefined);
       setNote('');
       setUseAi(false);
     } catch {
-      Alert.alert('Ôi!', 'Có lỗi xảy ra, vui lòng thử lại.');
+      Alert.alert(t('journal.errorSave'), t('journal.errorSaveMsg'));
     }
   };
 
-  if (isLoading) return <LoadingView message="Đang tải nhật ký..." />;
+  if (isLoading) return <LoadingView message={t('journal.loading')} />;
 
   return (
     <ThemedScreen showNightEffects>
@@ -138,9 +140,9 @@ export default function Journal() {
           <View style={styles.headerArea}>
 
             <View style={styles.header}>
-              <Text style={[styles.title, { color: colors.text }]}>Nhật ký cảm xúc 📖</Text>
+              <Text style={[styles.title, { color: colors.text }]}>{t('journal.title')}</Text>
               <Text style={[styles.subtitle, { color: colors.textMuted }]}>
-                Hôm nay bạn cảm thấy thế nào? Không cần phải hoàn hảo.
+                {t('journal.subtitle')}
               </Text>
             </View>
 
@@ -149,7 +151,7 @@ export default function Journal() {
               { backgroundColor: colors.surface, borderColor: colors.border },
             ]}>
               <Text style={[styles.formLabel, { color: colors.text }]}>
-                Hôm nay của bạn thế nào? Cùng tâm sự nhé
+                {t('journal.formLabel')}
               </Text>
 
               <MoodSelector selectedMood={selectedMood} onSelect={setSelectedMood} />
@@ -157,10 +159,10 @@ export default function Journal() {
               {currentOption && (
                 <View style={[styles.moodDescBox, { backgroundColor: colors.surfaceSoft }]}>
                   <Text style={[styles.moodDesc, { color: colors.text }]}>
-                    {currentOption.description}
+                    {t(`journal.moods.${currentOption.value.toLowerCase()}Desc`)}
                   </Text>
                   <Text style={[styles.softMsg, { color: colors.primary }]}>
-                    🌿 {currentOption.softMessage}
+                    🌿 {t(`journal.moods.${currentOption.value.toLowerCase()}Soft`)}
                   </Text>
                 </View>
               )}
@@ -171,20 +173,19 @@ export default function Journal() {
                   borderLeftColor: colors.primary,
                 }]}>
                   <Text style={[styles.gentleText, { color: colors.text }]}>
-                    🌿 Những ngày khó khăn cũng là một phần bình thường.{'\n'}
-                    Nếu cảm giác này kéo dài, bạn có thể cân nhắc chia sẻ với người thân hoặc chuyên gia.
+                    {t('journal.negativeMsg')}
                   </Text>
                 </View>
               )}
 
-              <Text style={[styles.formLabel, { color: colors.text }]}>Ghi chú (tùy chọn)</Text>
+              <Text style={[styles.formLabel, { color: colors.text }]}>{t('journal.noteLabel')}</Text>
               <TextInput
                 style={[styles.noteInput, {
                   backgroundColor: colors.background,
                   borderColor: colors.border,
                   color: colors.text,
                 }]}
-                placeholder="Viết một dòng cho hôm nay nếu bạn muốn..."
+                placeholder={t('journal.notePlaceholder')}
                 placeholderTextColor={colors.textMuted}
                 value={note}
                 onChangeText={setNote}
@@ -199,7 +200,7 @@ export default function Journal() {
 
               {!entitlements?.canUseAiJournalReply && (
                 <TouchableOpacity style={styles.aiToggleRow} onPress={handleToggleAi}>
-                  <Text style={[styles.aiToggleText, { color: colors.text }]}>🌱 Nhận phản hồi từ cây (AI)</Text>
+                  <Text style={[styles.aiToggleText, { color: colors.text }]}>{t('journal.aiToggle')}</Text>
                   <View style={[styles.toggleCircle, useAi && { backgroundColor: colors.primary, borderColor: colors.primary }]}>
                     {useAi && <View style={styles.toggleDot} />}
                   </View>
@@ -207,7 +208,7 @@ export default function Journal() {
               )}
 
               <AppButton
-                title="Lưu nhật ký"
+                title={t('journal.saveBtn')}
                 onPress={handleSave}
                 loading={isCreating}
                 disabled={!selectedMood}
@@ -216,7 +217,7 @@ export default function Journal() {
 
             {journals.length > 0 && (
               <Text style={[styles.historyTitle, { color: colors.text }]}>
-                Lịch sử cảm xúc
+                {t('journal.historyTitle')}
               </Text>
             )}
           </View>
@@ -224,8 +225,8 @@ export default function Journal() {
         ListEmptyComponent={
           <EmptyState
             icon="📖"
-            title="Chưa có nhật ký nào"
-            description="Ghi lại cảm xúc đầu tiên của bạn nhé."
+            title={t('journal.emptyTitle')}
+            description={t('journal.emptyDesc')}
           />
         }
         renderItem={({ item }) => <JournalItem item={item} colors={colors} />}
@@ -236,7 +237,7 @@ export default function Journal() {
         visible={showUpgradeModal}
         onClose={() => setShowUpgradeModal(false)}
         context="upgrade_plus"
-        title="Tính năng này thuộc Mầm Ảo Plus"
+        title={t('journal.premiumTitle')}
       />
     </ThemedScreen>
   );

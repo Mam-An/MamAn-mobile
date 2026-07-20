@@ -6,12 +6,14 @@ import {
 } from 'react-native';
 import { COLORS } from '../../constants/colors';
 
-const REPORT_REASONS = [
-  'Ảnh không phù hợp',
-  'Lộ thông tin cá nhân',
-  'Spam / quảng cáo',
-  'Nội dung gây khó chịu',
-  'Khác',
+import { useTranslation } from 'react-i18next';
+
+const REPORT_REASON_KEYS = [
+  'inappropriate',
+  'privacy',
+  'spam',
+  'offensive',
+  'other',
 ];
 
 interface Props {
@@ -21,6 +23,7 @@ interface Props {
 }
 
 export const ReportPostModal: React.FC<Props> = ({ visible, onClose, onSubmit }) => {
+  const { t } = useTranslation();
   const [selected, setSelected] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
@@ -57,28 +60,31 @@ export const ReportPostModal: React.FC<Props> = ({ visible, onClose, onSubmit })
           {done ? (
             <View style={styles.doneWrap}>
               <Text style={styles.doneEmoji}>🌿</Text>
-              <Text style={styles.doneTitle}>Cảm ơn bạn!</Text>
+              <Text style={styles.doneTitle}>{t('community.reportThanksTitle')}</Text>
               <Text style={styles.doneMsg}>
-                Cảm ơn bạn đã giúp giữ khu vườn chung an toàn.
+                {t('community.reportThanksDesc')}
               </Text>
             </View>
           ) : (
             <>
-              <Text style={styles.title}>Báo cáo bài viết</Text>
-              <Text style={styles.subtitle}>Bạn muốn báo cáo vì lý do gì?</Text>
+              <Text style={styles.title}>{t('community.reportTitle')}</Text>
+              <Text style={styles.subtitle}>{t('community.reportReasonTitle')}</Text>
 
               <View style={styles.options}>
-                {REPORT_REASONS.map((reason) => (
-                  <TouchableOpacity
-                    key={reason}
-                    style={[styles.option, selected === reason && styles.optionActive]}
-                    onPress={() => setSelected(reason)}
-                  >
-                    <Text style={[styles.optionText, selected === reason && styles.optionTextActive]}>
-                      {reason}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
+                {REPORT_REASON_KEYS.map((key) => {
+                  const translatedReason = t(`community.reportReasons.${key}`);
+                  return (
+                    <TouchableOpacity
+                      key={key}
+                      style={[styles.option, selected === key && styles.optionActive]}
+                      onPress={() => setSelected(key)}
+                    >
+                      <Text style={[styles.optionText, selected === key && styles.optionTextActive]}>
+                        {translatedReason}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
               </View>
 
               <TouchableOpacity
@@ -88,12 +94,12 @@ export const ReportPostModal: React.FC<Props> = ({ visible, onClose, onSubmit })
               >
                 {loading
                   ? <ActivityIndicator color="#fff" />
-                  : <Text style={styles.submitText}>Gửi báo cáo</Text>
+                  : <Text style={styles.submitText}>{t('community.submitReport')}</Text>
                 }
               </TouchableOpacity>
 
               <TouchableOpacity style={styles.cancelBtn} onPress={handleClose}>
-                <Text style={styles.cancelText}>Hủy</Text>
+                <Text style={styles.cancelText}>{t('common.cancel')}</Text>
               </TouchableOpacity>
             </>
           )}

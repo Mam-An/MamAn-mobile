@@ -20,9 +20,11 @@ import {
   useDeletePost,
 } from '../../src/hooks/useCommunity';
 import { CommunityPost, CommunityReactionType } from '../../src/types/community.type';
+import { useTranslation } from 'react-i18next';
 
 export default function CommunityScreen() {
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
 
   const { data, isLoading, isRefetching, refetch, isError } = useCommunityPosts();
   const posts: CommunityPost[] = data?.data ?? [];
@@ -47,17 +49,17 @@ export default function CommunityScreen() {
     deletePost.mutate(postId);
   }, [deletePost]);
 
-  if (isLoading) return <LoadingView message="Đang tải Vườn chung..." />;
+  if (isLoading) return <LoadingView message={t('community.loading')} />;
 
   if (isError) {
     return (
       <ThemedScreen>
         <View style={styles.errorWrap}>
           <Text style={styles.errorEmoji}>🌧️</Text>
-          <Text style={[styles.errorTitle, { color: colors.text }]}>Chưa tải được Vườn chung</Text>
-          <Text style={[styles.errorSub, { color: colors.textMuted }]}>Bạn thử lại sau nhé.</Text>
+          <Text style={[styles.errorTitle, { color: colors.text }]}>{t('community.errorLoadTitle')}</Text>
+          <Text style={[styles.errorSub, { color: colors.textMuted }]}>{t('community.errorLoadSub')}</Text>
           <TouchableOpacity style={[styles.retryBtn, { backgroundColor: colors.primary }]} onPress={() => refetch()}>
-            <Text style={styles.retryText}>Thử lại</Text>
+            <Text style={styles.retryText}>{t('common.retry')}</Text>
           </TouchableOpacity>
         </View>
       </ThemedScreen>
@@ -83,9 +85,9 @@ export default function CommunityScreen() {
         }
         ListHeaderComponent={
           <View style={styles.headerBlock}>
-            <Text style={[styles.headerTitle, { color: colors.text }]}>Vườn chung 🌻</Text>
+            <Text style={[styles.headerTitle, { color: colors.text }]}>{t('community.titleIcon')}</Text>
             <Text style={[styles.headerSub, { color: colors.textMuted }]}>
-              Những khoảnh khắc nhỏ được chia sẻ ẩn danh từ mọi người.
+              {t('community.subtitle')}
             </Text>
           </View>
         }
@@ -93,14 +95,14 @@ export default function CommunityScreen() {
           <View style={styles.emptyWrap}>
             <EmptyState
               icon="🌻"
-              title="Chưa có khoảnh khắc nào"
-              description="Hoàn thành nhiệm vụ có ảnh và chia sẻ ẩn danh để xuất hiện ở đây nhé."
+              title={t('community.emptyTitle')}
+              description={t('community.emptyDesc')}
             />
             <TouchableOpacity
               style={styles.goTasksBtn}
               onPress={() => router.push('/(tabs)/tasks')}
             >
-              <Text style={styles.goTasksText}>Đi làm nhiệm vụ →</Text>
+              <Text style={styles.goTasksText}>{t('community.goTasksBtn')}</Text>
             </TouchableOpacity>
           </View>
         }

@@ -5,6 +5,7 @@ import { CommunityPost, CommunityReactionType } from '../../types/community.type
 import { useTimeTheme } from '../../contexts/TimeThemeContext';
 import { formatRelativeTime } from '../../utils/date';
 import { Heart } from 'lucide-react-native';
+import { useTranslation } from 'react-i18next';
 
 interface Props {
   post: CommunityPost;
@@ -15,34 +16,35 @@ interface Props {
 
 export const CommunityPostCard: React.FC<Props> = memo(({ post, onReact, onReport, onDelete }) => {
   const { colors } = useTimeTheme();
+  const { t } = useTranslation();
 
   const handleMoreOptions = () => {
     const options: any[] = [];
 
     if (!post.isMine) {
-      options.push({ text: 'Báo cáo bài viết', onPress: onReport });
+      options.push({ text: t('community.reportPost'), onPress: onReport });
     }
 
     if (onDelete) {
       options.push({
-        text: 'Thu hồi bài viết',
+        text: t('community.deletePost'),
         style: 'destructive',
         onPress: () => {
           Alert.alert(
-            'Mầm hơi tiếc đó 🥺',
-            'Bạn có chắc chắn muốn thu hồi khoảnh khắc này khỏi Vườn chung không?',
+            t('community.deleteConfirmTitle'),
+            t('community.deleteConfirmDesc'),
             [
-              { text: 'Để Mầm giữ lại', style: 'cancel' },
-              { text: 'Thu hồi', style: 'destructive', onPress: onDelete },
+              { text: t('community.deleteCancel'), style: 'cancel' },
+              { text: t('community.deleteConfirmBtn'), style: 'destructive', onPress: onDelete },
             ]
           );
         }
       });
     }
 
-    options.push({ text: 'Hủy', style: 'cancel' });
+    options.push({ text: t('common.cancel'), style: 'cancel' });
 
-    Alert.alert('Tùy chọn', 'Bạn muốn làm gì với khoảnh khắc này?', options);
+    Alert.alert(t('community.options'), t('community.optionsDesc'), options);
   };
 
   return (
