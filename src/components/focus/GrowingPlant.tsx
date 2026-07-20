@@ -5,10 +5,10 @@ import Svg, { Circle } from 'react-native-svg';
 import { PlantStatus } from '../../types/plant.type';
 import { COLORS } from '../../constants/colors';
 
-const PLANT_SIZE = 200; // Kích thước cây lớn hơn (lg = 160 → 200)
+const PLANT_SIZE = 200;
 
 interface Props {
-  progress: number; // 0–1
+  progress: number;
   status?: PlantStatus;
   flowerType?: {
     imageUrl?: string;
@@ -25,7 +25,7 @@ export const GrowingPlant: React.FC<Props> = ({
   status = 'GROWING',
   flowerType,
 }) => {
-  // Animation nhịp thở — scale cây + glow cùng nhau
+
   const breathAnim = useRef(new Animated.Value(1.0)).current;
   const glowOpacity = useRef(new Animated.Value(0.3)).current;
 
@@ -46,17 +46,16 @@ export const GrowingPlant: React.FC<Props> = ({
     return () => loop.stop();
   }, [breathAnim, glowOpacity]);
 
-  // Ảnh hiển thị: ưu tiên stageImages → imageUrl → emoji
   const imageUrl =
     flowerType?.stageImages?.[status] ??
     flowerType?.imageUrl ??
     null;
 
-  const CONTAINER = PLANT_SIZE + 48; // thêm chỗ cho glow
+  const CONTAINER = PLANT_SIZE + 48;
 
   return (
     <View style={[styles.wrapper, { width: CONTAINER + 20, height: CONTAINER + 20 }]}>
-      {/* Toàn bộ (glow + ảnh) scale cùng nhau — giống zen-setup */}
+
       <Animated.View
         style={{
           width: CONTAINER,
@@ -66,7 +65,7 @@ export const GrowingPlant: React.FC<Props> = ({
           transform: [{ scale: breathAnim }],
         }}
       >
-        {/* Glow ring */}
+
         <Animated.View
           style={{
             position: 'absolute',
@@ -78,7 +77,6 @@ export const GrowingPlant: React.FC<Props> = ({
           }}
         />
 
-        {/* Circular Progress Bar (SVG) */}
         <View style={{ position: 'absolute', width: PLANT_SIZE + 24, height: PLANT_SIZE + 24 }}>
           <Svg width="100%" height="100%" viewBox={`0 0 ${PLANT_SIZE + 24} ${PLANT_SIZE + 24}`}>
             {/* Vòng nền mờ */}

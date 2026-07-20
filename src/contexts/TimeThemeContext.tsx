@@ -6,7 +6,6 @@ import { DayPeriod, AppThemeMode, TimeThemeColors, TimeThemeSettings } from '../
 import { getDayPeriod, getColorsByPeriod } from '../constants/timeThemes';
 import { themeStorage, DEFAULT_THEME_SETTINGS } from '../storage/theme.storage';
 
-// ── Context shape ──────────────────────────────────────────────────────────────
 interface TimeThemeContextValue {
   dayPeriod: DayPeriod;
   colors: TimeThemeColors;
@@ -22,7 +21,6 @@ interface TimeThemeContextValue {
 
 const TimeThemeContext = createContext<TimeThemeContextValue | null>(null);
 
-// ── Tính màu hiện tại dựa trên settings ───────────────────────────────────────
 function resolveColors(period: DayPeriod, settings: TimeThemeSettings): TimeThemeColors {
   if (!settings.enableTimeTheme || settings.themeMode === 'LIGHT') {
     return getColorsByPeriod('MORNING');
@@ -30,7 +28,7 @@ function resolveColors(period: DayPeriod, settings: TimeThemeSettings): TimeThem
   if (settings.themeMode === 'DARK') {
     return getColorsByPeriod('NIGHT');
   }
-  // AUTO: dùng màu theo giờ
+
   return getColorsByPeriod(period);
 }
 
@@ -40,14 +38,12 @@ function resolveEffectivePeriod(period: DayPeriod, settings: TimeThemeSettings):
   return period;
 }
 
-// ── Provider ───────────────────────────────────────────────────────────────────
 export const TimeThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [settings, setSettings] = useState<TimeThemeSettings>(DEFAULT_THEME_SETTINGS);
   const [dayPeriod, setDayPeriod] = useState<DayPeriod>(getDayPeriod());
   const [isLoading, setIsLoading] = useState(true);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  // Load settings từ storage khi mount
   useEffect(() => {
     themeStorage.getThemeSettings().then((saved) => {
       setSettings(saved);
@@ -55,7 +51,6 @@ export const TimeThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     });
   }, []);
 
-  // Cập nhật period mỗi 60 giây
   useEffect(() => {
     const tick = () => setDayPeriod(getDayPeriod());
     intervalRef.current = setInterval(tick, 60_000);
@@ -64,11 +59,10 @@ export const TimeThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     };
   }, []);
 
-  // ── Actions ────────────────────────────────────────────────────────────────
   const updateSettings = useCallback((partial: Partial<TimeThemeSettings>) => {
     setSettings((prev) => {
       const next = { ...prev, ...partial };
-      themeStorage.saveThemeSettings(next); // fire-and-forget
+      themeStorage.saveThemeSettings(next);
       return next;
     });
   }, []);
@@ -97,7 +91,6 @@ export const TimeThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     setDayPeriod(getDayPeriod());
   }, []);
 
-  // ── Derived values ─────────────────────────────────────────────────────────
   const effectivePeriod = resolveEffectivePeriod(dayPeriod, settings);
   const colors = useMemo(() => resolveColors(dayPeriod, settings), [dayPeriod, settings]);
   const isNight = effectivePeriod === 'NIGHT';
@@ -125,7 +118,6 @@ export const TimeThemeProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   );
 };
 
-// ── Hook ───────────────────────────────────────────────────────────────────────
 export const useTimeTheme = (): TimeThemeContextValue => {
   const ctx = useContext(TimeThemeContext);
   if (!ctx) throw new Error('useTimeTheme phải được dùng trong TimeThemeProvider');

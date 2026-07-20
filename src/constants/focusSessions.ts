@@ -72,13 +72,11 @@ const SESSION_MESSAGES: Record<FocusSessionType, string[]> = {
   ],
 };
 
-/** Lấy message ngẫu nhiên cho từng chế độ */
 export function getRandomFocusMessage(type: FocusSessionType): string {
   const pool = SESSION_MESSAGES[type];
   return pool[Math.floor(Math.random() * pool.length)]!;
 }
 
-/** Backward-compat */
 export function getFocusSessionMessage(type: FocusSessionType): string {
   return getRandomFocusMessage(type);
 }
@@ -103,7 +101,6 @@ export function getFocusSessionEmoji(type: FocusSessionType): string {
   return TYPE_EMOJIS[type];
 }
 
-/** Ví dụ: "Phiên thở cùng cây 3 phút" */
 export function formatSessionTitle(type: FocusSessionType, durationSeconds: number): string {
   const label = FOCUS_SESSION_OPTIONS.find((o) => o.type === type)?.label ?? type;
   return `Phiên ${label.toLowerCase()} · ${formatDurationLabel(durationSeconds)}`;

@@ -1,13 +1,9 @@
 import { Achievement, AchievementCategory, ProgressKey } from '../types/achievement.types';
 
-// ── Định nghĩa tĩnh — chưa có currentProgress/unlocked/unlockedAt ────────────
 export type AchievementDefinition = Omit<Achievement, 'currentProgress' | 'unlocked' | 'unlockedAt'>;
 
 export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
 
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // TREE_CARE — Chăm sóc cây
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   {
     id: 'tc_first_water',
     emoji: '💧',
@@ -69,9 +65,6 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
     targetProgress: 20,
   },
 
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // WELLNESS — Phiên Vườn Yên
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   {
     id: 'wl_first_zen',
     emoji: '🌱',
@@ -133,9 +126,6 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
     targetProgress: 300,
   },
 
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // JOURNAL — Nhật ký cảm xúc
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   {
     id: 'jn_first',
     emoji: '✨',
@@ -187,9 +177,6 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
     targetProgress: 30,
   },
 
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // JOURNEY — Hành trình đồng hành
-  // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   {
     id: 'jy_streak_3',
     emoji: '🌤',
@@ -232,7 +219,6 @@ export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
   },
 ];
 
-// ── Labels hiển thị ───────────────────────────────────────────────────────────
 export const CATEGORY_LABELS: Record<AchievementCategory, string> = {
   TREE_CARE: 'Chăm sóc cây',
   WELLNESS:  'Vườn Yên',

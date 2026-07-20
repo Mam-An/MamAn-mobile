@@ -18,15 +18,12 @@ import { AppThemeMode } from '../../src/types/theme.type';
 import { COLORS } from '../../src/constants/colors';
 import { PLANT_STAGES } from '../../src/constants/plantStages';
 
-// ── Mascot farewell messages ────────────────────────────────────────────────
 const FAREWELL_MESSAGES = [
   'Bạn muốn chào tạm biệt rồi sao? 🥺\nCây vẫn sẽ nhớ bạn mỗi ngày...',
   'Ôi không! Đừng đi vội mà 🌿\nCây đang chờ được chăm sóc tiếp đó!',
   'Tạm biệt nhé bạn ơi 🍃\nHẹn gặp lại, cây luôn ở đây chờ bạn~',
   'Nghỉ ngơi một chút cũng được 😊\nNhưng đừng quên quay lại chăm mình nha!',
 ];
-
-// ── Helper components ────────────────────────────────────────────────────────
 
 const Divider = () => {
   const { colors } = useTimeTheme();
@@ -73,7 +70,6 @@ const StatBadge: React.FC<{ value: string | number; label: string; color: string
   </View>
 );
 
-// ── Logout Modal ─────────────────────────────────────────────────────────────
 const LogoutModal: React.FC<{
   visible: boolean;
   onCancel: () => void;
@@ -85,7 +81,7 @@ const LogoutModal: React.FC<{
     <Modal transparent animationType="fade" visible={visible} onRequestClose={onCancel}>
       <Pressable style={styles.modalBackdrop} onPress={onCancel}>
         <Pressable style={[styles.modalCard, { backgroundColor: colors.surface }]} onPress={() => {}}>
-          {/* Mascot */}
+
           <View style={styles.mascotWrap}>
             <Image
               source={require('../../assets/thinking.png')}
@@ -94,18 +90,15 @@ const LogoutModal: React.FC<{
             />
           </View>
 
-          {/* Message bubble */}
           <View style={[styles.bubble, { backgroundColor: colors.surfaceSoft, borderColor: colors.border }]}>
             <Text style={[styles.bubbleText, { color: colors.text }]}>{msg}</Text>
           </View>
 
-          {/* Title */}
           <Text style={[styles.modalTitle, { color: colors.text }]}>Đăng xuất?</Text>
           <Text style={[styles.modalSub, { color: colors.textMuted }]}>
             Bạn vẫn có thể quay lại bất cứ lúc nào 🌱
           </Text>
 
-          {/* Buttons */}
           <View style={styles.modalBtns}>
             <TouchableOpacity style={[styles.btnCancel, { backgroundColor: colors.surfaceSoft }]} onPress={onCancel} activeOpacity={0.8}>
               <Text style={[styles.btnCancelText, { color: colors.text }]}>Ở lại chăm cây</Text>
@@ -120,7 +113,6 @@ const LogoutModal: React.FC<{
   );
 };
 
-// ── Flower choice card ────────────────────────────────────────────────────────
 const ChoiceCard: React.FC<{
   selected: boolean;
   onSelect: () => void;
@@ -151,7 +143,6 @@ const ChoiceCard: React.FC<{
   );
 };
 
-// ── Main ──────────────────────────────────────────────────────────────────────
 export default function Profile() {
   const { user, logout } = useAuth();
   const { plant, isLoading } = useVirtualPlant();
@@ -197,18 +188,17 @@ export default function Profile() {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* ── Hero header ── */}
+
         <LinearGradient
           colors={isNight ? ['#0F2B1E', '#143D25', '#1F4632'] : ['#2D7A4F', '#34C759', '#86EFAC']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={styles.hero}
         >
-          {/* Deco blobs */}
+
           <View style={styles.blob1} />
           <View style={styles.blob2} />
 
-          {/* Avatar */}
           <View style={styles.avatarOuter}>
             <View style={styles.avatarInner}>
               <Text style={styles.avatarInitials}>{initials}</Text>
@@ -222,7 +212,6 @@ export default function Profile() {
             <Text style={styles.heroBadgeText}>🌿 {user?.role ?? 'USER'}</Text>
           </View>
 
-          {/* Stats row */}
           {plant && (
             <View style={styles.statsRow}>
               <StatBadge
@@ -247,7 +236,7 @@ export default function Profile() {
         </LinearGradient>
 
         <View style={styles.body}>
-          {/* ── Plant card ── */}
+
           {plant && (
             <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
               <Text style={[styles.cardTitle, { color: colors.textMuted }]}>🌱 Cây đang trồng</Text>
@@ -270,8 +259,6 @@ export default function Profile() {
             </View>
           )}
 
-
-          {/* ── Theme settings card ── */}
           <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <Text style={[styles.cardTitle, { color: colors.textMuted }]}>🌑 Giao diện</Text>
             <Text style={[styles.themeHint, { color: colors.textMuted }]}>
@@ -330,7 +317,6 @@ export default function Profile() {
             </View>
           </View>
 
-          {/* ── Settings card ── */}
           <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <Text style={[styles.cardTitle, { color: colors.textMuted }]}>⚙️ Cài đặt</Text>
             <SettingRow
@@ -372,14 +358,12 @@ export default function Profile() {
             <SettingRow icon="ℹ️" label="Về ứng dụng" onPress={() => {}} />
           </View>
 
-          {/* ── Disclaimer ── */}
           <View style={[styles.disclaimer, { backgroundColor: colors.surfaceSoft }]}>
             <Text style={[styles.disclaimerText, { color: colors.textMuted }]}>
               🌿 Garden Mobile hỗ trợ self-care và không thay thế tư vấn chuyên gia sức khỏe tâm thần.
             </Text>
           </View>
 
-          {/* ── Logout button ── */}
           <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout} activeOpacity={0.8}>
             <Text style={styles.logoutText}>Đăng xuất</Text>
           </TouchableOpacity>
@@ -389,12 +373,10 @@ export default function Profile() {
   );
 }
 
-// ── Styles ────────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
   scroll: { flex: 1, backgroundColor: 'transparent' },
   scrollContent: { paddingBottom: 48 },
 
-  // Hero
   hero: {
     paddingTop: 56,
     paddingBottom: 36,
@@ -450,7 +432,6 @@ const styles = StyleSheet.create({
   statLabel: { fontSize: 11, color: 'rgba(255,255,255,0.75)' },
   statDivider: { width: 1, backgroundColor: 'rgba(255,255,255,0.25)', marginVertical: 4 },
 
-  // Body
   body: { padding: 20, gap: 16 },
 
   card: {
@@ -466,7 +447,6 @@ const styles = StyleSheet.create({
   },
   cardTitle: { fontSize: 13, fontWeight: '700', color: COLORS.text.muted, letterSpacing: 0.5 },
 
-  // Theme settings
   themeHint: {
     fontSize: 12, color: COLORS.text.secondary,
     lineHeight: 18, fontStyle: 'italic',
@@ -489,8 +469,6 @@ const styles = StyleSheet.create({
   themeModeBtnTextActive: { color: COLORS.green.dark },
   themeModeBtnDesc: { fontSize: 10, color: COLORS.text.muted, textAlign: 'center' },
 
-
-  // Plant row
   plantRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   plantInfo: { flex: 1, gap: 6 },
   plantName: { fontSize: 16, fontWeight: '700', color: COLORS.text.primary },
@@ -503,7 +481,6 @@ const styles = StyleSheet.create({
   },
   codeText: { fontSize: 11, color: COLORS.green.dark, fontWeight: '600' },
 
-  // Package
   packageBanner: {
     backgroundColor: '#FFF8E7',
     borderRadius: 12, padding: 14, gap: 6,
@@ -539,7 +516,6 @@ const styles = StyleSheet.create({
     fontWeight: '600', textAlign: 'center', marginTop: 4,
   },
 
-  // Settings
   settingRow: {
     flexDirection: 'row', alignItems: 'center', gap: 14,
     paddingVertical: 13,
@@ -558,7 +534,6 @@ const styles = StyleSheet.create({
 
   divider: { height: 1, backgroundColor: COLORS.border },
 
-  // Disclaimer
   disclaimer: {
     backgroundColor: COLORS.green[50],
     borderRadius: 14, padding: 14,
@@ -566,7 +541,6 @@ const styles = StyleSheet.create({
   },
   disclaimerText: { fontSize: 12, color: COLORS.text.secondary, lineHeight: 20 },
 
-  // Logout
   logoutBtn: {
     borderRadius: 16,
     paddingVertical: 15,
@@ -577,7 +551,6 @@ const styles = StyleSheet.create({
   },
   logoutText: { fontSize: 15, fontWeight: '700', color: COLORS.danger },
 
-  // Modal
   modalBackdrop: {
     flex: 1, backgroundColor: 'rgba(0,0,0,0.45)',
     justifyContent: 'center', alignItems: 'center',

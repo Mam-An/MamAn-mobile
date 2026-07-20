@@ -5,12 +5,8 @@ import { plantService } from '../services/plant.service';
 import { VirtualPlant, PlantResourceType, PlantStatus } from '../types/plant.type';
 import { CareTask } from '../types/task.type';
 
-// ── Thứ tự giai đoạn ──────────────────────────────────────────────────────────
 const STAGE_ORDER: PlantStatus[] = ['SEED', 'SPROUT', 'GROWING', 'BUDDING', 'BLOOMING'];
 
-// ── Tỷ lệ mặc định khi stageDurations = null ─────────────────────────────────
-// Dựa trên defaultDuration của FlowerType, chia theo tỷ lệ:
-// SEED 10% | SPROUT 20% | GROWING 35% | BUDDING 25% | BLOOMING 10%
 const STAGE_RATIOS: Record<PlantStatus, number> = {
   SEED:     0.10,
   SPROUT:   0.20,
@@ -20,18 +16,14 @@ const STAGE_RATIOS: Record<PlantStatus, number> = {
   RESTING:  0,
 };
 
-const DEFAULT_TOTAL_DAYS = 30; // Dùng nếu cả stageDurations lẫn defaultDuration đều null
+const DEFAULT_TOTAL_DAYS = 30;
 
-/**
- * Lấy stageDurations thực tế.
- * Nếu null: tạo từ defaultDuration theo tỷ lệ cố định.
- */
 function resolveStageDurations(
   durations: Partial<Record<PlantStatus, number>> | null | undefined,
   defaultDuration?: number | null,
 ): Record<PlantStatus, number> {
   if (durations) {
-    // Điền 0 cho stage nào chưa có
+
     return {
       SEED:     durations.SEED     ?? 0,
       SPROUT:   durations.SPROUT   ?? 0,
@@ -42,7 +34,6 @@ function resolveStageDurations(
     };
   }
 
-  // Tạo từ defaultDuration (hoặc fallback 30 ngày)
   const total = defaultDuration ?? DEFAULT_TOTAL_DAYS;
   return {
     SEED:     Math.round(total * STAGE_RATIOS.SEED),
@@ -54,14 +45,12 @@ function resolveStageDurations(
   };
 }
 
-// ── Tính giai đoạn từ ngày user bắt đầu (plant.createdAt) ────────────────────
 export const computeStage = (plant: VirtualPlant): PlantStatus => {
   const durations = resolveStageDurations(
     plant.flowerType?.stageDurations,
     (plant.flowerType as any)?.defaultDuration,
   );
 
-  // Số ngày kể từ khi USER bắt đầu nhận hạt (plant.createdAt)
   const daysAlive =
     (Date.now() - new Date(plant.createdAt).getTime()) / (1000 * 60 * 60 * 24);
 
@@ -70,15 +59,14 @@ export const computeStage = (plant: VirtualPlant): PlantStatus => {
     cumDays += durations[stage] ?? 0;
     if (daysAlive < cumDays) return stage;
   }
-  return 'BLOOMING'; // đã qua tất cả giai đoạn
+  return 'BLOOMING';
 };
 
-// ── Tiến độ trong giai đoạn hiện tại ─────────────────────────────────────────
 export interface StageProgress {
-  pct: number;          // 0–100
-  daysLeft: number;     // Số ngày còn lại
-  daysInStage: number;  // Số ngày đã ở trong giai đoạn này
-  daysTotal: number;    // Tổng ngày của giai đoạn
+  pct: number;
+  daysLeft: number;
+  daysInStage: number;
+  daysTotal: number;
   nextStage: PlantStatus | null;
 }
 
@@ -89,7 +77,6 @@ export const computeStageProgress = (plant: VirtualPlant): StageProgress => {
   );
   const currentStage = computeStage(plant);
 
-  // Số ngày kể từ khi USER bắt đầu
   const daysAlive =
     (Date.now() - new Date(plant.createdAt).getTime()) / (1000 * 60 * 60 * 24);
 
@@ -111,11 +98,9 @@ export const computeStageProgress = (plant: VirtualPlant): StageProgress => {
     stageStart = stageEnd;
   }
 
-  // BLOOMING đã qua tất cả → progress 100%
   return { pct: 100, daysLeft: 0, daysInStage: 0, daysTotal: 0, nextStage: null };
 };
 
-// ── Tính nhu cầu của cây (3 tài nguyên thấp nhất) ────────────────────────────
 export interface PlantNeed {
   type: PlantResourceType;
   amount: number;
@@ -133,7 +118,6 @@ export const computePlantNeeds = (plant: VirtualPlant): PlantNeed[] => {
   return all.sort((a, b) => a.amount - b.amount).slice(0, 3);
 };
 
-// ── Lời cảm ơn random (dùng khi không có RewardModal) ───────────────────────
 const RESOURCE_THANKS: Record<PlantResourceType, string[]> = {
   WATER:      ["Cảm ơn bạn đã tưới nước cho mình, hôm nay mình thấy dễ chịu hơn nhiều rồi 💧","Một chút nước từ bạn làm mình tỉnh táo hơn hẳn đó 🌱","Mình nhận được nước rồi nè, cảm ơn bạn đã nhớ đến mình 💚","Nhờ bạn tưới nước, mình có thêm sức để lớn lên từng chút một.","Giọt nước hôm nay thật mát lành, cảm ơn bạn nhé 💧","Bạn vừa cho mình một chút dịu mát, mình vui lắm.","Cảm ơn bạn, mình sẽ dùng giọt nước này để lớn thêm một chút.","Nước đã tới rồi, hôm nay mình thấy được chăm sóc nhiều hơn 🌿"],
   SUNLIGHT:   ["Cảm ơn bạn đã mang ánh sáng đến cho mình, mình thấy ấm áp hơn rồi ☀️","Một chút ánh sáng hôm nay làm mình muốn vươn cao hơn.","Nhờ ánh sáng của bạn, khu vườn nhỏ sáng lên một chút rồi đó 🌼","Mình nhận được nắng rồi, cảm ơn bạn đã tiếp thêm năng lượng cho mình.","Ánh sáng này dịu quá, mình sẽ lớn lên thật chậm rãi cùng bạn.","Cảm ơn bạn, hôm nay mình thấy có thêm hy vọng để nở hoa.","Bạn vừa gửi cho mình một tia nắng nhỏ, mình quý lắm ☀️","Mình sẽ giữ lại ánh sáng này cho hành trình hôm nay nhé."],
@@ -156,24 +140,22 @@ const RESOURCE_FIELD: Record<PlantResourceType, keyof VirtualPlant> = {
   DEW:        'dewAmount',
 };
 
-// ── Hook: cây ảo ──────────────────────────────────────────────────────────────
 export const useVirtualPlant = () => {
   const qc = useQueryClient();
-  /** Chặn gọi song song cùng 1 resource type */
+
   const processingResources = useRef<Set<PlantResourceType>>(new Set());
 
   const { data: plant, isLoading, error } = useQuery({
     queryKey: ['virtualPlant'],
     queryFn: plantService.getVirtualPlant,
     staleTime: 5 * 60 * 1000,
-    refetchInterval: 10000, // Tự động lấy dữ liệu mới mỗi 10 giây (Polling realtime)
+    refetchInterval: 10000,
     retry: (failCount, err: Error) => {
       if (err.message === 'NO_PLANT') return false;
       return failCount < 2;
     },
   });
 
-  /** Optimistic update: tăng resource */
   const addResource = useCallback(
     (resourceType: PlantResourceType, amount: number) => {
       qc.setQueryData<VirtualPlant>(['virtualPlant'], (prev) => {
@@ -191,10 +173,6 @@ export const useVirtualPlant = () => {
     [qc],
   );
 
-  /**
-   * Optimistic update: giảm resource khi user dùng để chăm cây.
-   * Trả về true nếu đủ tài nguyên, false nếu không đủ.
-   */
   const spendResource = useCallback(
     (
       resourceType: PlantResourceType,
@@ -203,7 +181,7 @@ export const useVirtualPlant = () => {
       onError?: (errMsg: string) => void
     ): boolean => {
       if (!plant) return false;
-      // Chặn gọi song song cùng resource (double-tap)
+
       if (processingResources.current.has(resourceType)) return false;
 
       const current = plant.resources?.[resourceType] ?? 0;
@@ -226,12 +204,11 @@ export const useVirtualPlant = () => {
         };
       });
 
-      // Fire API call ngầm (nếu lỗi sẽ tự invalidate cache để sync lại)
       plantService.carePlant(plant.id, resourceType, cost)
         .then(() => {
-          // Sync lại data thật từ server sau khi API thành công
+
           qc.invalidateQueries({ queryKey: ['virtualPlant'] });
-          // Dùng lời cảm ơn random thay vì chờ AI từ backend
+
           const localMsg = pickLocalThankYou(resourceType);
           if (onSuccess) {
             onSuccess(localMsg);
@@ -240,20 +217,19 @@ export const useVirtualPlant = () => {
           }
         })
         .catch((err: any) => {
-          // Reload data từ server để sync lại tài nguyên thực tế
+
           qc.invalidateQueries({ queryKey: ['virtualPlant'] });
-          
+
           const status = err.response?.status;
           const backendMsg: string = err.response?.data?.message || err.message || '';
-          
-          // Chỉ hiển thị thông báo giới hạn chăm sóc (rate limit), ẩn lỗi kỹ thuật
+
           const isRateLimit = status === 400 && (
-            backendMsg.includes('đủ rồi') || 
+            backendMsg.includes('đủ rồi') ||
             backendMsg.includes('tiêu hóa') ||
             backendMsg.includes('4 giờ') ||
             backendMsg.includes('ngày mai')
           );
-          
+
           if (isRateLimit) {
             if (onError) {
               onError(backendMsg);
@@ -261,13 +237,13 @@ export const useVirtualPlant = () => {
               Alert.alert("Chưa thể chăm cây lúc này", backendMsg);
             }
           } else if (status !== 400) {
-            // Lỗi mạng hoặc server — log ra console để debug
+
             console.error('[carePlant] Unexpected error:', err);
           }
-          // Lỗi 400 khác ("not enough") → im lặng, data đã được sync lại rồi
+
         })
         .finally(() => {
-          // Luôn giải phóng lock sau khi xong
+
           processingResources.current.delete(resourceType);
         });
 
@@ -276,7 +252,6 @@ export const useVirtualPlant = () => {
     [qc, plant],
   );
 
-  /** Gọi sau khi hoàn thành task — chỉ cộng tài nguyên */
   const updatePlantAfterTask = useCallback(
     (task: CareTask) => {
       addResource(task.rewardResource, task.rewardAmount);
@@ -318,7 +293,6 @@ export const useVirtualPlant = () => {
   };
 };
 
-// ── Hook: timeline cây thật ───────────────────────────────────────────────────
 export const usePlantUpdates = () => {
   const { data: plant } = useQuery({
     queryKey: ['virtualPlant'],
@@ -331,6 +305,6 @@ export const usePlantUpdates = () => {
     queryFn: () => plantService.getPlantUpdates(plant!.id),
     enabled: !!plant?.id,
     staleTime: 2 * 60 * 1000,
-    refetchInterval: 10000, // Tự động kiểm tra ảnh mới mỗi 10 giây (Polling realtime)
+    refetchInterval: 10000,
   });
 };

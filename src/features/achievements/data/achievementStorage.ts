@@ -10,7 +10,7 @@ const DEFAULT_DATA: AchievementStorage = {
 };
 
 export const achievementStorage = {
-  /** Đọc toàn bộ dữ liệu achievement từ storage */
+
   load: async (): Promise<AchievementStorage> => {
     try {
       const raw = await AsyncStorage.getItem(STORAGE_KEY);
@@ -26,7 +26,6 @@ export const achievementStorage = {
     }
   },
 
-  /** Lưu toàn bộ dữ liệu (im lặng nếu lỗi) */
   save: async (data: AchievementStorage): Promise<void> => {
     try {
       await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify({
@@ -34,11 +33,10 @@ export const achievementStorage = {
         lastUpdated: new Date().toISOString(),
       }));
     } catch {
-      // Không crash app
+
     }
   },
 
-  /** Cập nhật 1 chỉ số tiến trình cụ thể */
   updateProgress: async (key: string, value: number): Promise<AchievementStorage> => {
     const data = await achievementStorage.load();
     data.progress[key] = value;
@@ -46,7 +44,6 @@ export const achievementStorage = {
     return data;
   },
 
-  /** Ghi nhận achievement đã unlock */
   markUnlocked: async (achievementId: string): Promise<void> => {
     const data = await achievementStorage.load();
     if (!data.unlocked[achievementId]) {
@@ -55,7 +52,6 @@ export const achievementStorage = {
     }
   },
 
-  /** Reset toàn bộ (chỉ dùng khi debug) */
   reset: async (): Promise<void> => {
     try {
       await AsyncStorage.removeItem(STORAGE_KEY);

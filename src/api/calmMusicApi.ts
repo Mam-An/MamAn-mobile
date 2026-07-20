@@ -2,15 +2,15 @@ import axiosClient from './axiosClient';
 
 export interface CalmMusicTrack {
   id: string;
-  titleVi: string;        // Tên tiếng Việt hiển thị
-  hasLyrics: boolean;     // true = có lời, false = không lời
-  category: string;       // rain | nature | piano | lofi | general
-  publicUrl: string;      // URL stream trực tiếp
+  titleVi: string;
+  hasLyrics: boolean;
+  category: string;
+  publicUrl: string;
   storagePath: string;
   originalName?: string;
-  isFree: boolean;        // true = nghe tự do; false = cần đổi điểm
-  pointCost: number;      // Số điểm cần (mặc định 50)
-  isUnlocked: boolean;    // true nếu user đã unlock hoặc bài là free
+  isFree: boolean;
+  pointCost: number;
+  isUnlocked: boolean;
   createdAt: string;
 }
 
@@ -29,7 +29,6 @@ export interface UserPointsInfo {
   }>;
 }
 
-// ── Lấy danh sách nhạc (kèm isUnlocked của user hiện tại) ─────────────────────
 export async function fetchCalmMusicTracks(params?: {
   category?: string;
   hasLyrics?: boolean;
@@ -41,13 +40,11 @@ export async function fetchCalmMusicTracks(params?: {
   return data.data ?? [];
 }
 
-// ── Lấy thông tin điểm của user đang đăng nhập ────────────────────────────────
 export async function fetchMyPoints(): Promise<UserPointsInfo> {
   const { data } = await axiosClient.get<{ data: UserPointsInfo }>('/points/me');
   return data.data;
 }
 
-// ── Mở khóa bài hát bằng điểm ──────────────────────────────────────────────────
 export async function unlockTrack(trackId: string): Promise<{
   remainingPoints: number;
 }> {

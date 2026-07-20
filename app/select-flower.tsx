@@ -10,7 +10,6 @@ import { plantService, FlowerType } from '../src/services/plant.service';
 import { COLORS } from '../src/constants/colors';
 import { LoadingView } from '../src/components/common/LoadingView';
 
-// ── Emoji theo tên hoa ────────────────────────────────────────────────────────
 const FLOWER_EMOJIS: Record<string, string> = {
   'Hoa hướng dương': '🌻',
   'Lavender': '💜',
@@ -21,10 +20,9 @@ const FLOWER_EMOJIS: Record<string, string> = {
 };
 const getEmoji = (name: string) => FLOWER_EMOJIS[name] ?? '🌸';
 
-// ── Availability badge ────────────────────────────────────────────────────────
 const AvailabilityBadge: React.FC<{ count: number }> = ({ count }) => {
   if (count === 0) {
-    // Hết cây thật — nhưng vẫn có thể trồng dưới dạng cây ảo
+
     return (
       <View style={[badge.wrap, badge.virtual]}>
         <Text style={[badge.text, badge.textVirtual]}>🌱 Cây ảo</Text>
@@ -50,7 +48,7 @@ const badge = StyleSheet.create({
   text: { fontSize: 11, fontWeight: '600' },
   empty: { backgroundColor: '#FEE2E2' },
   textEmpty: { color: '#DC2626' },
-  virtual: { backgroundColor: '#F0FDF4' },   // xanh nhạt
+  virtual: { backgroundColor: '#F0FDF4' },
   textVirtual: { color: '#16A34A' },
   low:   { backgroundColor: '#FEF3C7' },
   textLow: { color: '#D97706' },
@@ -58,7 +56,6 @@ const badge = StyleSheet.create({
   textOk: { color: '#16A34A' },
 });
 
-// ── Garden chips ──────────────────────────────────────────────────────────────
 const GardenChips: React.FC<{ gardens: FlowerType['gardens'] }> = ({ gardens }) => {
   if (gardens.length === 0) {
     return (
@@ -92,13 +89,12 @@ const chipStyles = StyleSheet.create({
   none: { fontSize: 11, color: COLORS.text.muted, fontStyle: 'italic', marginTop: 4 },
 });
 
-// ── Flower card ───────────────────────────────────────────────────────────────
 const FlowerCard: React.FC<{
   flower: FlowerType;
   selected: boolean;
   onSelect: () => void;
 }> = ({ flower, selected, onSelect }) => {
-  // isVirtual = hết cây thật nhưng vẫn có thể trồng dưới dạng cây ảo
+
   const isVirtual = flower.availableCount === 0;
 
   return (
@@ -111,7 +107,7 @@ const FlowerCard: React.FC<{
       onPress={onSelect}
       activeOpacity={0.8}
     >
-      {/* Ảnh hoặc emoji */}
+
       {flower.imageUrl ? (
         <Image
           source={{ uri: flower.imageUrl }}
@@ -123,7 +119,7 @@ const FlowerCard: React.FC<{
       )}
 
       <View style={styles.cardInfo}>
-        {/* Tên + badge sẵn có */}
+
         <View style={styles.cardNameRow}>
           <Text style={[styles.cardName, selected && styles.cardNameSelected, isVirtual && !selected && styles.cardNameMuted]}>
             {flower.name}
@@ -131,25 +127,21 @@ const FlowerCard: React.FC<{
           <AvailabilityBadge count={flower.availableCount} />
         </View>
 
-        {/* Mô tả */}
         {flower.description && (
           <Text style={styles.cardDesc} numberOfLines={2}>
             {flower.description}
           </Text>
         )}
 
-        {/* Thời gian */}
         {flower.defaultDuration && (
           <Text style={styles.cardDuration}>
             🗓 ~{flower.defaultDuration} ngày để nở hoa
           </Text>
         )}
 
-        {/* Nhà vườn */}
         <GardenChips gardens={flower.gardens} />
       </View>
 
-      {/* Radio — luôn hiện */}
       <View style={[styles.radio, selected && styles.radioSelected]}>
         {selected && <View style={styles.radioDot} />}
       </View>
@@ -157,7 +149,6 @@ const FlowerCard: React.FC<{
   );
 };
 
-// ── Main screen ───────────────────────────────────────────────────────────────
 export default function SelectFlower() {
   const insets = useSafeAreaInsets();
   const qc = useQueryClient();
@@ -167,7 +158,7 @@ export default function SelectFlower() {
   const { data: flowers = [], isLoading } = useQuery({
     queryKey: ['flowerTypes'],
     queryFn: plantService.getFlowerTypes,
-    staleTime: 2 * 60 * 1000, // 2 phút — refresh để cập nhật availableCount
+    staleTime: 2 * 60 * 1000,
   });
 
   const { mutate: startPlant, isPending } = useMutation({
@@ -176,10 +167,10 @@ export default function SelectFlower() {
     onSuccess: ({ plant: newPlant, plantMode }) => {
       qc.setQueryData(['virtualPlant'], newPlant);
       qc.invalidateQueries({ queryKey: ['virtualPlant'] });
-      qc.invalidateQueries({ queryKey: ['flowerTypes'] }); // refresh số cây sẵn có
+      qc.invalidateQueries({ queryKey: ['flowerTypes'] });
 
       if (plantMode === 'FREE') {
-        // Gói cây đã dùng hết — thông báo trước khi chuyển màn hình
+
         Alert.alert(
           '🌱 Trồng cây ảo',
           'Bạn đã hoàn thành cây trong gói. Lần này cây sẽ được trồng dưới dạng cây ảo nhé!',
@@ -196,7 +187,7 @@ export default function SelectFlower() {
   });
 
   const handleSelect = (flower: FlowerType) => {
-    // Luôn cho phép chọn — nếu hết cây thật thì backend tự fallback về FREE
+
     setSelectedId(flower.id);
   };
 
@@ -213,7 +204,7 @@ export default function SelectFlower() {
   const selectedFlower = flowers.find((f) => f.id === selectedId);
   const available = flowers.filter((f) => f.availableCount > 0);
   const unavailable = flowers.filter((f) => f.availableCount === 0);
-  // Sắp xếp: còn cây trước, hết cây sau
+
   const sorted = [...available, ...unavailable];
 
   return (
@@ -304,7 +295,6 @@ export default function SelectFlower() {
   );
 }
 
-// ── Styles ────────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: COLORS.background },
 
@@ -358,7 +348,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#F9FAFB',
   },
   cardVirtual: {
-    // Hết cây thật → cây ảo: vẫn cho chọn, chỉ dim nhẹ border
+
     borderColor: '#D1FAE5',
     backgroundColor: '#FAFFFE',
     opacity: 0.85,

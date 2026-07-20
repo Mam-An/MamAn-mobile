@@ -4,7 +4,6 @@ import { View, Image, StyleSheet, Animated, TouchableOpacity } from 'react-nativ
 import { COLORS } from '../../constants/colors';
 import { useTimeTheme } from '../../contexts/TimeThemeContext';
 
-// ── Messages theo context ──────────────────────────────────────────────────────
 export type CompanionContext =
   | 'no_plant'
   | 'has_tasks'
@@ -55,31 +54,27 @@ const MESSAGES: Record<CompanionContext, string[]> = {
   ],
 };
 
-// ── Ảnh theo từng trạng thái ──────────────────────────────────────────────────
 const CONTEXT_IMAGE: Record<CompanionContext, any> = {
-  no_plant: require('../../../assets/boring.png'),    // Buồn vì chưa có cây
-  has_tasks: require('../../../assets/character.jpg'), // Bình thường, sẵn sàng
-  all_done: require('../../../assets/happy.png'),     // Vui vẻ vì xong hết
-  loading: require('../../../assets/thinking.png'),  // Đang suy nghĩ/chờ
-  greeting: require('../../../assets/happy.png'),     // Chào đón vui vẻ
-  garden_update: require('../../../assets/farmer.png'),       // Thông báo từ nhà vườn
+  no_plant: require('../../../assets/boring.png'),
+  has_tasks: require('../../../assets/character.jpg'),
+  all_done: require('../../../assets/happy.png'),
+  loading: require('../../../assets/thinking.png'),
+  greeting: require('../../../assets/happy.png'),
+  garden_update: require('../../../assets/farmer.png'),
   upgrade_companion: require('../../../assets/farmer.png'),
   upgrade_plus: require('../../../assets/thinking.png'),
 };
 
-// ── Helpers ────────────────────────────────────────────────────────────────────
 function pickMessage(context: CompanionContext): string {
   const list = MESSAGES[context];
   return list[Math.floor(Math.random() * list.length)];
 }
 
-// ── Props ─────────────────────────────────────────────────────────────────────
 interface CompanionProps {
   context: CompanionContext;
   style?: object;
 }
 
-// ── Component ─────────────────────────────────────────────────────────────────
 export const Companion: React.FC<CompanionProps> = ({ context, style }) => {
   const { colors } = useTimeTheme();
   const [message, setMessage] = useState(() => pickMessage(context));
@@ -93,7 +88,7 @@ export const Companion: React.FC<CompanionProps> = ({ context, style }) => {
   }, [context]);
 
   useEffect(() => {
-    // Trì hoãn hiện bóng thoại (bubble text) 250ms để đợi ảnh mascot load xong
+
     Animated.sequence([
       Animated.delay(250),
       Animated.timing(fadeAnim, {
@@ -127,13 +122,12 @@ export const Companion: React.FC<CompanionProps> = ({ context, style }) => {
 
   return (
     <View style={[styles.wrapper, style]}>
-      {/* Speech bubble */}
+
       <Animated.View style={[styles.bubble, { backgroundColor: colors.surface, borderColor: colors.border, opacity: fadeAnim, transform: [{ scale: scaleAnim }] }]}>
         <Text style={[styles.bubbleText, { color: colors.text }]}>{message}</Text>
         <View style={[styles.tail, { borderTopColor: colors.surface }]} />
       </Animated.View>
 
-      {/* Character — ảnh thay đổi theo context */}
       <TouchableOpacity onPress={handleTap} activeOpacity={0.9}>
         <Animated.View style={{ transform: [{ translateY: bounceAnim }] }}>
           <Image
@@ -149,7 +143,6 @@ export const Companion: React.FC<CompanionProps> = ({ context, style }) => {
   );
 };
 
-// ── Styles ────────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
   wrapper: {
     alignItems: 'center',

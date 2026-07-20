@@ -17,12 +17,10 @@ import { EmptyAchievement } from '../components/EmptyAchievement';
 import { AchievementUnlockToast } from '../components/AchievementUnlockToast';
 import { AchievementCategory } from '../types/achievement.types';
 
-// ── Category filter ───────────────────────────────────────────────────────────
 const CATEGORIES: Array<AchievementCategory | 'ALL'> = [
   'ALL', 'TREE_CARE', 'WELLNESS', 'JOURNAL', 'JOURNEY',
 ];
 
-// ── Main Screen ───────────────────────────────────────────────────────────────
 export function AchievementScreen() {
   const insets = useSafeAreaInsets();
   const { colors } = useTimeTheme();
@@ -43,12 +41,11 @@ export function AchievementScreen() {
 
   const onRefresh = useCallback(async () => {
     setIsRefreshing(true);
-    // Achievements load từ AsyncStorage nên chỉ cần chờ 1 chút
+
     await new Promise((r) => setTimeout(r, 600));
     setIsRefreshing(false);
   }, []);
 
-  // Filter + sort
   const filtered = getAchievements().filter(
     (a) => activeCategory === 'ALL' || a.category === activeCategory,
   );
@@ -59,7 +56,7 @@ export function AchievementScreen() {
 
   return (
     <ThemedScreen showNightEffects avoidKeyboard={false}>
-      {/* Unlock Toast — hiển thị phía trên tất cả */}
+
       <AchievementUnlockToast
         notification={notification}
         onDismiss={dismissNotification}
@@ -73,7 +70,7 @@ export function AchievementScreen() {
           <RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} tintColor={COLORS.green.main} />
         }
       >
-        {/* ── Header ── */}
+
         <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
           <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
             <ChevronLeft size={28} color={colors.text} />
@@ -92,7 +89,6 @@ export function AchievementScreen() {
           <View style={{ width: 40 }} />
         </View>
 
-        {/* ── Progress tổng quan ── */}
         <View style={[styles.progressCard, { backgroundColor: COLORS.green[50], borderColor: COLORS.green[200] }]}>
           <View style={styles.progressTopRow}>
             <Text style={[styles.progressTitle, { color: COLORS.green.dark }]}>
@@ -119,10 +115,10 @@ export function AchievementScreen() {
           activeOpacity={0.85}
         >
           <View style={styles.fgLeft}>
-            <Image 
-              source={require('../../../../assets/vuon_hoa.png')} 
-              style={styles.fgImage} 
-              resizeMode="contain" 
+            <Image
+              source={require('../../../../assets/vuon_hoa.png')}
+              style={styles.fgImage}
+              resizeMode="contain"
             />
             <View style={styles.fgTexts}>
               <Text style={[styles.fgTitle, { color: COLORS.green.dark }]}>Vườn Hoa của tôi</Text>
@@ -222,7 +218,6 @@ const styles = StyleSheet.create({
   footerQuote: { marginTop: 16, alignItems: 'center', paddingVertical: 8 },
   footerText: { fontSize: 13, fontStyle: 'italic', textAlign: 'center' },
 
-  // ── Vườn Hoa banner ──────────────────────────────────────────────────────────
   flowerGardenBanner: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     borderRadius: 16, borderWidth: 1, padding: 14, marginBottom: 16,

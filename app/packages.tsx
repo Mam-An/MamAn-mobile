@@ -101,10 +101,10 @@ export default function PackagesScreen() {
     const isFree = plan.code === 'FREE';
 
     return (
-      <View 
-        key={plan.id} 
+      <View
+        key={plan.id}
         style={[
-          styles.card, 
+          styles.card,
           isRecommended && styles.recommendedCard,
           isFree && styles.cardCompact,
         ]}
@@ -145,7 +145,7 @@ export default function PackagesScreen() {
         <Text style={[styles.planPrice, isFree && styles.planPriceCompact]}>
           {plan.price === 0 ? '0đ' : `${plan.price.toLocaleString('vi-VN')}đ${plan.durationDays ? '/tháng' : '/hoa'}`}
         </Text>
-        
+
         <View style={[styles.featuresContainer, isFree && styles.featuresContainerCompact]}>
           {getPlanFeatures(plan).map((feature, idx) => (
             <View key={idx} style={[styles.featureRow, isFree && styles.featureRowCompact]}>

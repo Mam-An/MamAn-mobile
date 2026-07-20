@@ -2,17 +2,15 @@ import * as ImagePicker from 'expo-image-picker';
 import { Alert } from 'react-native';
 import { SelectedImage } from '../types/task.type';
 
-/** Options cho camera — không crop để tránh giật màn hình */
 const CAMERA_OPTIONS: ImagePicker.ImagePickerOptions = {
   mediaTypes: ['images'],
-  allowsEditing: false, // Tắt crop → tránh giật + re-render thêm màn
+  allowsEditing: false,
   quality: 0.8,
 };
 
-/** Options cho thư viện — không bắt crop, giữ nguyên tấm ảnh */
 const LIBRARY_OPTIONS: ImagePicker.ImagePickerOptions = {
   mediaTypes: ['images'],
-  allowsEditing: false, // Tắt crop → user chọn nguyên tấm
+  allowsEditing: false,
   quality: 0.85,
 };
 
@@ -33,14 +31,12 @@ function extractImageMeta(asset: ImagePicker.ImagePickerAsset): SelectedImage {
   };
 }
 
-/** Xin quyền camera + thư viện ảnh */
 export async function requestImagePermission(): Promise<boolean> {
   const camera = await ImagePicker.requestCameraPermissionsAsync();
   const library = await ImagePicker.requestMediaLibraryPermissionsAsync();
   return camera.status === 'granted' && library.status === 'granted';
 }
 
-/** Chụp ảnh bằng camera — không crop, không giật */
 export async function takePhotoWithCamera(): Promise<SelectedImage | null> {
   const { status } = await ImagePicker.requestCameraPermissionsAsync();
   if (status !== 'granted') {
@@ -57,7 +53,6 @@ export async function takePhotoWithCamera(): Promise<SelectedImage | null> {
   return extractImageMeta(result.assets[0]);
 }
 
-/** Chọn ảnh từ thư viện — giữ nguyên tấm ảnh, không bắt crop */
 export async function pickImageFromLibrary(): Promise<SelectedImage | null> {
   const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
   if (status !== 'granted') {

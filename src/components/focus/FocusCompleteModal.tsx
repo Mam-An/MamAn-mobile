@@ -15,13 +15,13 @@ const MASCOT_IMAGES = {
 
 interface Props {
   visible: boolean;
-  status: FocusSessionStatus; // 'COMPLETED' | 'PARTIAL' | 'CANCELLED'
+  status: FocusSessionStatus;
   option: FocusSessionOption | null;
   actualRewardAmount: number;
   actualGrowthReward: number;
   plant?: VirtualPlant | null;
   onGoHome: () => void;
-  onResume?: () => void; // Chỉ dùng khi PARTIAL/CANCELLED
+  onResume?: () => void;
 }
 
 export const FocusCompleteModal: React.FC<Props> = ({
@@ -58,7 +58,6 @@ export const FocusCompleteModal: React.FC<Props> = ({
               : 'Dù chưa hết phiên, khoảng thời gian này vẫn đáng quý. Khi sẵn sàng, mình có thể bắt đầu lại nhẹ nhàng nhé.'}
           </Text>
 
-          {/* Reward — chỉ hiện khi có */}
           {(isComplete || isPartial) && actualRewardAmount > 0 && (
             <View style={[styles.rewardBox, { backgroundColor: colors.surfaceSoft }]}>
               <Text style={[styles.rewardTitle, { color: colors.textMuted }]}>Cây vừa nhận được</Text>
@@ -71,7 +70,6 @@ export const FocusCompleteModal: React.FC<Props> = ({
             </View>
           )}
 
-          {/* Buttons */}
           {!isComplete && onResume && (
             <TouchableOpacity style={[styles.btnResume, { backgroundColor: colors.primary }]} onPress={onResume}>
               <Text style={styles.btnResumeText}>Tiếp tục</Text>

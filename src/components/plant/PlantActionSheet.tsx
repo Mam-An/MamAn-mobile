@@ -8,8 +8,7 @@ import { PlantResourceType } from '../../types/plant.type';
 import { RESOURCES } from '../../constants/resources';
 import { COLORS } from '../../constants/colors';
 
-// ── Config hành động chăm cây ─────────────────────────────────────────────────
-export const ACTION_COST = 5; // tài nguyên cần để thực hiện 1 lần chăm sóc
+export const ACTION_COST = 5;
 
 const RESOURCE_ORDER: PlantResourceType[] = [
   'WATER', 'SUNLIGHT', 'FERTILIZER', 'AIR', 'LOVE', 'DEW',
@@ -29,16 +28,14 @@ const ACTION_LABEL: Record<PlantResourceType, string> = {
   DEW: 'Sương mai',
 };
 
-// ── Props ─────────────────────────────────────────────────────────────────────
 interface PlantActionSheetProps {
   visible: boolean;
   resources: Record<PlantResourceType, number>;
   onClose: () => void;
-  /** Callback khi người dùng chọn hành động có đủ tài nguyên */
+
   onAction: (type: PlantResourceType) => void;
 }
 
-// ── ActionButton ──────────────────────────────────────────────────────────────
 const ActionButton: React.FC<{
   type: PlantResourceType;
   amount: number;
@@ -51,7 +48,7 @@ const ActionButton: React.FC<{
 
   const handlePress = () => {
     if (!enough) {
-      // Shake animation khi không đủ
+
       Animated.sequence([
         Animated.timing(shakeAnim, { toValue: 6, duration: 60, useNativeDriver: true }),
         Animated.timing(shakeAnim, { toValue: -6, duration: 60, useNativeDriver: true }),
@@ -91,7 +88,6 @@ const ActionButton: React.FC<{
           {ACTION_LABEL[type]}
         </Text>
 
-        {/* Thanh tài nguyên nhỏ */}
         <View style={styles.amountRow}>
           <View style={[styles.amountBarBg, { borderColor: enough ? resource.color + '40' : '#E0E0E0' }]}>
             <View
@@ -119,7 +115,6 @@ const ActionButton: React.FC<{
   );
 };
 
-// ── Main component ────────────────────────────────────────────────────────────
 export const PlantActionSheet: React.FC<PlantActionSheetProps> = ({
   visible, resources, onClose, onAction,
 }) => {
@@ -148,7 +143,7 @@ export const PlantActionSheet: React.FC<PlantActionSheetProps> = ({
 
   const handleAction = (type: PlantResourceType) => {
     onAction(type);
-    // Đóng sheet sau khi chọn
+
     setTimeout(onClose, 100);
   };
 
@@ -206,7 +201,6 @@ export const PlantActionSheet: React.FC<PlantActionSheetProps> = ({
   );
 };
 
-// ── Styles ────────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
@@ -244,7 +238,6 @@ const styles = StyleSheet.create({
     marginTop: -6,
   },
 
-  // ── Feedback ───────────────────────────────────────────────────────────────
   feedbackBox: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -262,7 +255,6 @@ const styles = StyleSheet.create({
     fontSize: 13, color: '#795548', lineHeight: 18,
   },
 
-  // ── Grid ─────────────────────────────────────────────────────────────────
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -293,7 +285,6 @@ const styles = StyleSheet.create({
   },
   textMuted: { color: '#AAAAAA' },
 
-  // ── Amount bar ─────────────────────────────────────────────────────────────
   amountRow: {
     flexDirection: 'row', alignItems: 'center', gap: 6,
   },
@@ -309,13 +300,11 @@ const styles = StyleSheet.create({
     fontSize: 11, fontWeight: '600', minWidth: 26,
   },
 
-  // ── Lock badge ─────────────────────────────────────────────────────────────
   lockBadge: {
     position: 'absolute', top: 10, right: 10,
   },
   lockIcon: { fontSize: 13 },
 
-  // ── Close button ──────────────────────────────────────────────────────────
   closeBtn: {
     backgroundColor: COLORS.green.light,
     borderRadius: 14, height: 48,

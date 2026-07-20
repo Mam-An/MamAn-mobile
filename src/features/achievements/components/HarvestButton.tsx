@@ -21,11 +21,6 @@ interface HarvestButtonProps {
   onHarvestSuccess?: () => void;
 }
 
-/**
- * Nút "Thu hoạch hoa" — hiển thị khi cây BLOOMING.
- * Dùng custom confirm modal với mascot farmer thay vì Alert.alert.
- * Dùng Pressable (RN best practice) + built-in Animated.
- */
 export const HarvestButton: React.FC<HarvestButtonProps> = ({
   plantId,
   plantName = 'cây',
@@ -42,7 +37,6 @@ export const HarvestButton: React.FC<HarvestButtonProps> = ({
 
   const [confirmVisible, setConfirmVisible] = useState(false);
 
-  // Hiển thị lỗi nếu thu hoạch thất bại
   useEffect(() => {
     if (error) Alert.alert('Không thu hoạch được 😔', error);
   }, [error]);
@@ -70,7 +64,7 @@ export const HarvestButton: React.FC<HarvestButtonProps> = ({
 
   return (
     <>
-      {/* ── Nút chính ── */}
+
       <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
         <Pressable
           style={({ pressed }) => [
@@ -92,7 +86,6 @@ export const HarvestButton: React.FC<HarvestButtonProps> = ({
         </Pressable>
       </Animated.View>
 
-      {/* ── Custom confirm modal với mascot farmer ── */}
       <Modal
         visible={confirmVisible}
         transparent
@@ -101,14 +94,13 @@ export const HarvestButton: React.FC<HarvestButtonProps> = ({
       >
         <View style={styles.overlay}>
           <View style={styles.dialog}>
-            {/* Mascot farmer */}
+
             <Image
               source={require('../../../../assets/farmer.png')}
               style={styles.mascot}
               resizeMode="cover"
             />
 
-            {/* Nội dung thân thiện */}
             <Text style={styles.dialogTitle}>🌸 Hoa đã nở rồi!</Text>
             <Text style={styles.dialogMsg}>
               <Text style={styles.plantNameHighlight}>{plantName}</Text>
@@ -116,7 +108,6 @@ export const HarvestButton: React.FC<HarvestButtonProps> = ({
               Mình thu hoạch để lưu vào bộ sưu tập nhé?
             </Text>
 
-            {/* Buttons */}
             <View style={styles.btnRow}>
               <Pressable
                 style={({ pressed }) => [styles.cancelBtn, pressed && { opacity: 0.7 }]}
@@ -136,7 +127,6 @@ export const HarvestButton: React.FC<HarvestButtonProps> = ({
         </View>
       </Modal>
 
-      {/* ── Celebration modal ── */}
       <HarvestCelebration
         visible={showCelebration}
         harvest={lastHarvest}
@@ -147,7 +137,7 @@ export const HarvestButton: React.FC<HarvestButtonProps> = ({
 };
 
 const styles = StyleSheet.create({
-  // ── Harvest button ──────────────────────────────────────────────────────────
+
   btn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -180,7 +170,6 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
   },
 
-  // ── Custom dialog ───────────────────────────────────────────────────────────
   overlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.45)',

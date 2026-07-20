@@ -23,10 +23,8 @@ export interface CareTaskLog {
   completedAt: string;
 }
 
-/** Ảnh user đã chọn / chụp */
 export interface SelectedImage {
   uri: string;
   name: string;
-  type: string; // "image/jpeg" | "image/png" | "image/webp"
+  type: string;
 }
-

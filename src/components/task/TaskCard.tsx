@@ -8,13 +8,11 @@ import { useTimeTheme } from '../../contexts/TimeThemeContext';
 import { RewardModal } from './RewardModal';
 import { TaskCompleteModal, TaskCompleteResult, ShareBonusInfo } from './TaskCompleteModal';
 
-// ── Resource emoji map ───────────────────────────────────────────────────────
 const RESOURCE_EMOJI: Record<string, string> = {
   WATER: '💧', SUNLIGHT: '☀️', FERTILIZER: '🌿',
   AIR: '🌬️', LOVE: '💚', DEW: '✨',
 };
 
-// ── Timer sub-component ──────────────────────────────────────────────────────
 const CountdownTimer: React.FC<{
   seconds: number;
   onFinish: () => void;
@@ -35,9 +33,8 @@ const CountdownTimer: React.FC<{
       });
     }, 1000);
     return () => clearInterval(intervalRef.current!);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
 
-  // Gọi onFinish sau khi render — KHÔNG được gọi bên trong setState callback
   useEffect(() => {
     if (remaining === 0 && !finishedRef.current) {
       finishedRef.current = true;
@@ -61,7 +58,6 @@ const CountdownTimer: React.FC<{
   );
 };
 
-
 const timerStyles = StyleSheet.create({
   wrapper: { gap: 4 },
   barBg: {
@@ -73,8 +69,6 @@ const timerStyles = StyleSheet.create({
   label: { fontSize: 13, textAlign: 'center' },
 });
 
-// ── Main TaskCard ────────────────────────────────────────────────────────────
-
 interface TaskCardProps {
   task: CareTask;
   onComplete: (result: TaskCompleteResult) => Promise<ShareBonusInfo | void>;
@@ -85,7 +79,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onComplete }) => {
   const [timerFinished, setTimerFinished] = useState(false);
   const [showReward, setShowReward] = useState(false);
   const [showCompleteModal, setShowCompleteModal] = useState(false);
-  // Giữ task trong ref để modal không bị null khi onClose gọi giữa chừng
+
   const taskRef = useRef<CareTask>(task);
   useEffect(() => { taskRef.current = task; }, [task]);
   const resource = RESOURCES[task.rewardResource];
@@ -96,8 +90,6 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onComplete }) => {
     setTimerFinished(true);
   }, []);
 
-  // Khi bấm vào task: với SELF_CONFIRM/TIMER mở RewardModal trước,
-  // với PHOTO task mở TaskCompleteModal
   const handleTapComplete = () => {
     if (task.completedToday) return;
     console.log('[TaskCard] verifyType:', task.verifyType, '| task:', task.title);
@@ -110,18 +102,15 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onComplete }) => {
     }
   };
 
-  // Khi RewardModal đóng → gọi onComplete
   const handleCloseReward = () => {
     setShowReward(false);
     onComplete({ task });
   };
 
-  // Khi TaskCompleteModal xác nhận — forward ShareBonusInfo về modal
   const handleCompleteModalConfirm = async (result: TaskCompleteResult): Promise<ShareBonusInfo | void> => {
     return onComplete(result);
   };
 
-  // ── Completed state ──
   if (task.completedToday) {
     return (
       <View style={[styles.card, { backgroundColor: colors.surfaceSoft, borderWidth: 1, borderColor: colors.primarySoft }]}>
@@ -155,7 +144,6 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onComplete }) => {
     );
   }
 
-  // ── Active card ──
   return (
     <>
       <RewardModal

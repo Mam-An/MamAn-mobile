@@ -6,7 +6,6 @@ export type MoodType =
   | "ANXIOUS"
   | "TIRED";
 
-/** @deprecated — dùng MoodType thay thế */
 export type MoodLevel = MoodType;
 
 export interface MoodJournal {

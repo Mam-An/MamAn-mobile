@@ -10,7 +10,7 @@ export default function CheckoutScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { planCode } = useLocalSearchParams<{ planCode: PlanCode }>();
-  
+
   const createOrderMutation = useCreateOrder();
   const subscribeVirtualPlusMutation = useSubscribeVirtualPlus();
 
@@ -20,7 +20,6 @@ export default function CheckoutScreen() {
   const [recipientAddress, setRecipientAddress] = useState('');
   const [recipientNote, setRecipientNote] = useState('');
 
-  // Premium Gift options
   const [giftMessage, setGiftMessage] = useState('');
   const [giftCardTheme, setGiftCardTheme] = useState('Bình yên');
   const [potCustomOption, setPotCustomOption] = useState('Mặc định');
@@ -82,8 +81,8 @@ export default function CheckoutScreen() {
         <View style={styles.card}>
           <Text style={styles.title}>Nâng cấp Mầm Ảo Plus</Text>
           <Text style={styles.subtitle}>Bạn đang yêu cầu nâng cấp tài khoản lên gói Mầm Ảo Plus.</Text>
-          <TouchableOpacity 
-            style={[styles.button, isLoading && styles.buttonDisabled]} 
+          <TouchableOpacity
+            style={[styles.button, isLoading && styles.buttonDisabled]}
             onPress={handleVirtualPlusCheckout}
             disabled={isLoading}
           >
@@ -103,7 +102,7 @@ export default function CheckoutScreen() {
           </TouchableOpacity>
         </View>
         <Text style={styles.title}>Thông tin đơn hàng</Text>
-        
+
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>Bạn muốn gửi hoa cho ai?</Text>
           <View style={styles.radioGroup}>
@@ -112,7 +111,7 @@ export default function CheckoutScreen() {
               { id: 'FRIEND', label: 'Bạn bè/Người thân' },
               { id: 'DONATION', label: 'Tặng người cần động viên' }
             ].map((option) => (
-              <TouchableOpacity 
+              <TouchableOpacity
                 key={option.id}
                 style={[styles.radioItem, recipientType === option.id && styles.radioItemActive]}
                 onPress={() => setRecipientType(option.id as GiftRecipientType)}
@@ -137,13 +136,13 @@ export default function CheckoutScreen() {
         {isPremiumGift && (
           <View style={styles.card}>
             <Text style={styles.sectionTitle}>Tùy chọn Quà tặng (Premium Gift)</Text>
-            
-            <TextInput 
-              style={[styles.input, { height: 80 }]} 
-              placeholder="Nội dung thiệp nhắn gửi..." 
-              multiline 
-              value={giftMessage} 
-              onChangeText={setGiftMessage} 
+
+            <TextInput
+              style={[styles.input, { height: 80 }]}
+              placeholder="Nội dung thiệp nhắn gửi..."
+              multiline
+              value={giftMessage}
+              onChangeText={setGiftMessage}
             />
 
             <Text style={styles.label}>Theme thiệp</Text>
@@ -175,8 +174,8 @@ export default function CheckoutScreen() {
           </View>
         )}
 
-        <TouchableOpacity 
-          style={[styles.button, isLoading && styles.buttonDisabled]} 
+        <TouchableOpacity
+          style={[styles.button, isLoading && styles.buttonDisabled]}
           onPress={handleRealPlantCheckout}
           disabled={isLoading}
         >

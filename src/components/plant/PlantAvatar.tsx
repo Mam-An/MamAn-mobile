@@ -28,7 +28,7 @@ interface PlantAvatarProps {
   status: PlantStatus;
   size?: 'sm' | 'md' | 'lg';
   nickname?: string;
-  /** flowerType từ VirtualPlant — dùng để hiển thị ảnh riêng theo loài & giai đoạn */
+
   flowerType?: {
     imageUrl?: string;
     stageImages?: Partial<Record<PlantStatus, string>>;
@@ -54,7 +54,6 @@ export const PlantAvatar: React.FC<PlantAvatarProps> = ({
   const stageName = PLANT_STAGES[status]?.label ?? status;
   const { colors } = useTimeTheme();
 
-  // Ưu tiên: ảnh giai đoạn riêng → ảnh chung của loài → emoji
   const imageUrl =
     flowerType?.stageImages?.[status] ??
     flowerType?.imageUrl ??
@@ -62,7 +61,7 @@ export const PlantAvatar: React.FC<PlantAvatarProps> = ({
 
   return (
     <View style={styles.wrapper}>
-      {/* Glow ring */}
+
       <View
         style={[
           styles.ring,
@@ -74,7 +73,7 @@ export const PlantAvatar: React.FC<PlantAvatarProps> = ({
           },
         ]}
       />
-      {/* Main circle */}
+
       <View
         style={[
           styles.circle,
@@ -103,7 +102,6 @@ export const PlantAvatar: React.FC<PlantAvatarProps> = ({
         )}
       </View>
 
-      {/* Nickname & stage label */}
       {size !== 'sm' && (
         <View style={styles.labels}>
           {onRename ? (
@@ -142,7 +140,7 @@ const styles = StyleSheet.create({
   labels: {
     alignItems: 'center',
     gap: 2,
-    marginTop: 12, // Đẩy xuống để không đè lên vòng tròn
+    marginTop: 12,
   },
   nickname: {
     fontSize: 18,

@@ -26,7 +26,6 @@ export const PlantProgress: React.FC<PlantProgressProps> = ({
 
   const nextLabel = nextStage ? PLANT_STAGES[nextStage]?.label : null;
 
-  // ── Thông điệp nhẹ nhàng theo ngữ cảnh ───────────────────────────────────
   const getMessage = (): string => {
     if (daysTotal === 0) return 'Cây đang phát triển theo nhịp riêng của mình 🌸';
     if (stage === 'SEED') return 'Cây vừa được gieo. Cho cây một chút nước hôm nay nhé 🌱';
@@ -43,7 +42,7 @@ export const PlantProgress: React.FC<PlantProgressProps> = ({
   return (
     <View style={styles.container}>
       <View style={styles.primarySection}>
-        {/* Stage label + thời gian còn lại */}
+
         <View style={styles.row}>
           <View style={[styles.stageBadge, { backgroundColor: colors.primarySoft }]}>
             <Text style={[styles.stageLabel, { color: colors.primary }]}>{stageInfo?.label ?? stage}</Text>
@@ -59,7 +58,7 @@ export const PlantProgress: React.FC<PlantProgressProps> = ({
         <View style={[styles.trackBg, { backgroundColor: colors.surfaceSoft }]}>
           <View style={[styles.trackFill, { width: `${Math.max(pct, 2)}%` as any, backgroundColor: colors.primary }]} />
         </View>
-        
+
         {/* Phần trăm */}
         <Text style={[styles.pctLabel, { color: colors.text }]}>Progress {Math.round(pct)}%</Text>
       </View>
@@ -103,7 +102,6 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
 
-  // ── Progress bar ────────────────────────────────────────────────────────────
   trackBg: {
     height: 10,
     borderRadius: 5,
@@ -116,7 +114,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#7BBF8A',
   },
 
-  // ── Text bên dưới bar ───────────────────────────────────────────────────────
   pctLabel: {
     fontSize: 12,
     fontWeight: '700',

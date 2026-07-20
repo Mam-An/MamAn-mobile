@@ -70,7 +70,7 @@ export default function MyOrdersScreen() {
               <Text style={styles.totalAmount}>{item.totalAmount.toLocaleString('vi-VN')}đ</Text>
               <Text style={styles.dateText}>{new Date(item.createdAt).toLocaleDateString('vi-VN')}</Text>
             </View>
-            <TouchableOpacity 
+            <TouchableOpacity
               style={styles.detailButton}
               onPress={() => router.push(`/order-detail/${item.id}`)}
             >

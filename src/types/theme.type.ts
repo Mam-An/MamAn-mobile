@@ -1,5 +1,3 @@
-// ── Các kiểu dữ liệu cho hệ thống theme theo thời gian ────────────────────────
-
 export type DayPeriod = 'MORNING' | 'AFTERNOON' | 'EVENING' | 'NIGHT';
 
 export type AppThemeMode = 'AUTO' | 'LIGHT' | 'DARK';

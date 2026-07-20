@@ -51,7 +51,7 @@ export interface CompleteTaskResponse {
 }
 
 export const taskService = {
-  /** Lấy danh sách task + logs hôm nay, merge thành CareTask[] */
+
   getTasks: async (): Promise<CareTask[]> => {
     const [tasksRes, logsRes] = await Promise.all([
       axiosClient.get<{ data: ApiCareTask[] }>('/care-tasks'),
@@ -62,10 +62,6 @@ export const taskService = {
     return tasksRes.data.data.map((t) => mapTask(t, completedIds));
   },
 
-  /**
-   * POST /care-tasks/logs — hoàn thành task (hỗ trợ ảnh + chia sẻ cộng đồng)
-   * Gửi multipart/form-data nếu có ảnh, JSON thuần nếu không có.
-   */
   completeTaskWithFormData: async (input: CompleteTaskInput): Promise<CompleteTaskResponse> => {
     const { careTaskId, virtualPlantId, note, photo, shareToCommunity, visibility } = input;
 
@@ -93,7 +89,6 @@ export const taskService = {
     return res.data.metadata;
   },
 
-  /** Backward-compat: hoàn thành task đơn giản không có ảnh */
   completeTask: async (careTaskId: string, virtualPlantId?: string): Promise<CompleteTaskResponse> => {
     return taskService.completeTaskWithFormData({ careTaskId, virtualPlantId });
   },

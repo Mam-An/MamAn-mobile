@@ -8,14 +8,10 @@ import { formatDate } from '../../utils/date';
 import { PLANT_STAGES } from '../../constants/plantStages';
 import { PlantFeedbackSection, PlantReactionBadge } from '../plant/PlantFeedbackSection';
 
-// ── Config ───────────────────────────────────────────────────────────────────
-
 const STATUS_EMOJI: Record<PlantStatus, string> = {
   SEED: '🌰', SPROUT: '🌱', GROWING: '🌿',
   BUDDING: '🌼', BLOOMING: '🌻', RESTING: '🍂',
 };
-
-// ── Image with fallback ───────────────────────────────────────────────────────
 
 const TimelineImage: React.FC<{
   uri: string;
@@ -48,16 +44,12 @@ const TimelineImage: React.FC<{
   );
 };
 
-// ── Props ─────────────────────────────────────────────────────────────────────
-
 interface TimelineItemProps {
   update: PlantUpdate;
   isFirst?: boolean;
   isLast?: boolean;
   realPlantId?: string;
 }
-
-// ── Component ─────────────────────────────────────────────────────────────────
 
 export const TimelineItem: React.FC<TimelineItemProps> = ({
   update,
@@ -67,34 +59,33 @@ export const TimelineItem: React.FC<TimelineItemProps> = ({
 }) => {
   const { colors } = useTimeTheme();
   const [imgLoaded, setImgLoaded] = useState(false);
-  
+
   const stageInfo = PLANT_STAGES[update.status];
   const stageEmoji = STATUS_EMOJI[update.status];
   const stageColor = COLORS.stages[update.status] ?? colors.primary;
 
   return (
     <View style={styles.row}>
-      {/* ── Timeline track ── */}
+
       <View style={styles.track}>
         <View style={[styles.dot, { backgroundColor: stageColor, overflow: 'hidden' }]}>
-          <Image 
-            source={require('../../../assets/farmer.png')} 
-            style={{ width: '100%', height: '100%' }} 
-            resizeMode="cover" 
+          <Image
+            source={require('../../../assets/farmer.png')}
+            style={{ width: '100%', height: '100%' }}
+            resizeMode="cover"
           />
         </View>
         {!isLast && <View style={[styles.line, { backgroundColor: colors.border }]} />}
       </View>
 
-      {/* ── Card & Feedback Area ── */}
       <View style={{ flex: 1, paddingBottom: isFirst ? 24 : 0 }}>
-        {/* ── Card ── */}
+
         <View style={[
           styles.card,
           { backgroundColor: colors.surface },
           isFirst && { borderWidth: 1.5, borderColor: colors.primarySoft, marginBottom: 0 },
         ]}>
-          {/* Image with error fallback */}
+
           <View style={{ position: 'relative' }}>
             <TimelineImage
               uri={update.imageUrl}
@@ -108,26 +99,22 @@ export const TimelineItem: React.FC<TimelineItemProps> = ({
             )}
           </View>
 
-          {/* Content */}
           <View style={[styles.content, { opacity: (update.imageUrl && !imgLoaded) ? 0 : 1 }]}>
-            {/* Status badge */}
+
             <View style={[styles.badge, { backgroundColor: stageColor + '22' }]}>
               <Text style={[styles.badgeText, { color: stageColor }]}>
                 {stageInfo?.label ?? update.status}
               </Text>
             </View>
 
-            {/* Date */}
             <Text style={[styles.date, { color: colors.textMuted }]}>
               {formatDate(update.createdAt, 'DD/MM/YYYY')}
             </Text>
 
-            {/* Note */}
             {update.note && (
               <Text style={[styles.note, { color: colors.text }]}>{update.note}</Text>
             )}
 
-            {/* Health note */}
             {update.healthNote && (
               <View style={[styles.healthBox, { backgroundColor: colors.surfaceSoft }]}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 }}>
@@ -138,7 +125,6 @@ export const TimelineItem: React.FC<TimelineItemProps> = ({
               </View>
             )}
 
-            {/* ── Feedback Section (Latest update only) ── */}
             {isFirst && realPlantId && (
               <View style={{ marginTop: 8, paddingTop: 16, borderTopWidth: 1, borderTopColor: colors.border }}>
                 <PlantFeedbackSection plantId={realPlantId} updateDate={update.createdAt} />
@@ -150,8 +136,6 @@ export const TimelineItem: React.FC<TimelineItemProps> = ({
     </View>
   );
 };
-
-// ── Styles ────────────────────────────────────────────────────────────────────
 
 const styles = StyleSheet.create({
   row: {

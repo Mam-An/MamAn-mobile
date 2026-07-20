@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { Achievement, UnlockNotification } from '../types/achievement.types';
 import { achievementApi, mapApiToAchievement } from '../../../services/achievement.service';
 
-// ── Hook chính — connect với backend ─────────────────────────────────────────
 export function useAchievements() {
   const [achievements, setAchievements] = useState<Achievement[]>([]);
   const [isLoading, setIsLoading]       = useState(true);
@@ -12,7 +11,6 @@ export function useAchievements() {
 
   const notifTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // ── Auto-dismiss notification sau 4 giây ─────────────────────────────────
   useEffect(() => {
     if (!notification) return;
     if (notifTimerRef.current) clearTimeout(notifTimerRef.current);
@@ -22,7 +20,6 @@ export function useAchievements() {
     };
   }, [notification]);
 
-  // ── Hàm cập nhật state từ danh sách achievements ─────────────────────────
   const applyAchievements = useCallback((items: Achievement[]) => {
     const sorted = [...items].sort((a, b) =>
       (b.unlocked ? 1 : 0) - (a.unlocked ? 1 : 0),
@@ -32,7 +29,6 @@ export function useAchievements() {
     setTotalCount(sorted.length);
   }, []);
 
-  // ── Load dữ liệu từ backend khi mount ────────────────────────────────────
   useEffect(() => {
     let cancelled = false;
 
@@ -49,10 +45,8 @@ export function useAchievements() {
     return () => { cancelled = true; };
   }, [applyAchievements]);
 
-  // ── getAchievements ───────────────────────────────────────────────────────
   const getAchievements = useCallback(() => achievements, [achievements]);
 
-  // ── getUnlockedAchievements ───────────────────────────────────────────────
   const getUnlockedAchievements = useCallback((): Achievement[] => {
     return achievements
       .filter((a) => a.unlocked)
@@ -62,19 +56,12 @@ export function useAchievements() {
       });
   }, [achievements]);
 
-  // ── refreshFromServer ─────────────────────────────────────────────────────
-  /**
-   * Gọi POST /achievements/progress → backend tính lại từ DB.
-   * Nếu có achievement mới được mở khóa → trigger notification.
-   * Client không tự unlock — server quyết định.
-   */
   const refreshFromServer = useCallback(async (): Promise<void> => {
     try {
       const res = await achievementApi.refreshProgress();
 
       applyAchievements(res.data.map(mapApiToAchievement));
 
-      // Hiển thị toast nếu có achievement mới
       if (res.newlyUnlocked.length > 0) {
         const first = res.newlyUnlocked[0]!;
         setNotification({
@@ -85,17 +72,13 @@ export function useAchievements() {
         });
       }
     } catch (err) {
-      // Im lặng — không crash UI nếu refresh thất bại
+
       console.warn('[useAchievements] refreshFromServer failed:', err);
     }
   }, [applyAchievements]);
 
-  // ── checkUnlock (alias cho refreshFromServer — server kiểm tra) ───────────
   const checkUnlock = useCallback(() => refreshFromServer(), [refreshFromServer]);
 
-  // ── Giữ lại updateProgress API nhưng map sang refreshFromServer ──────────
-  // Các màn hình khác gọi updateProgress(key, value) sau action
-  // → chỉ trigger server refresh, không tự tính
   const updateProgress = useCallback(
     async (_key: string, _value: number): Promise<UnlockNotification | null> => {
       await refreshFromServer();
@@ -112,7 +95,6 @@ export function useAchievements() {
     [refreshFromServer, notification],
   );
 
-  // ── dismissNotification ───────────────────────────────────────────────────
   const dismissNotification = useCallback(() => {
     if (notifTimerRef.current) clearTimeout(notifTimerRef.current);
     setNotification(null);
@@ -123,20 +105,16 @@ export function useAchievements() {
     isLoading,
     notification,
 
-    // Getters
     getAchievements,
     getUnlockedAchievements,
 
-    // Server-driven mutators
     refreshFromServer,
     updateProgress,
     incrementProgress,
     checkUnlock,
 
-    // UI
     dismissNotification,
 
-    // Stats
     unlockedCount,
     totalCount,
   };

@@ -15,18 +15,13 @@ import { useFlowerGarden } from '../hooks/useHarvest';
 import { FlowerSpeciesCard } from '../components/FlowerSpeciesCard';
 import { FlowerSpecies } from '../types/harvest.types';
 
-/**
- * Màn hình Vườn Hoa — bộ sưu tập loài hoa đã từng thu hoạch.
- * Route: /flower-garden  (app/flower-garden.tsx export default FlowerGardenScreen)
- */
 export function FlowerGardenScreen() {
   const insets = useSafeAreaInsets();
   const { colors } = useTimeTheme();
   const { data, isLoading, isRefreshing, error, refresh } = useFlowerGarden();
 
   const handleSpeciesPress = useCallback((species: FlowerSpecies) => {
-    // TODO: push sang màn hình chi tiết loài hoa nếu cần
-    // router.push({ pathname: '/flower-species/[id]', params: { id: species.flowerTypeId } });
+
   }, []);
 
   if (isLoading) return <LoadingView message="Đang tải vườn hoa..." />;
@@ -49,16 +44,16 @@ export function FlowerGardenScreen() {
           />
         }
       >
-        {/* ── Header ── */}
+
         <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
           <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
             <ChevronLeft size={28} color={colors.text} />
           </TouchableOpacity>
           <View style={styles.headerCenter}>
-            <Image 
-              source={require('../../../../assets/vuon_hoa.png')} 
-              style={styles.headerImage} 
-              resizeMode="contain" 
+            <Image
+              source={require('../../../../assets/vuon_hoa.png')}
+              style={styles.headerImage}
+              resizeMode="contain"
             />
             <Text style={[styles.headerTitle, { color: colors.text }]}>Vườn Hoa của tôi</Text>
             <Text style={[styles.headerSub, { color: colors.textMuted }]}>
@@ -68,7 +63,6 @@ export function FlowerGardenScreen() {
           <View style={{ width: 40 }} />
         </View>
 
-        {/* ── Stats tổng quan ── */}
         <View style={[styles.statsRow]}>
           <View style={[styles.statBox, { backgroundColor: COLORS.green[50], borderColor: COLORS.green[200] }]}>
             <Text style={styles.statNumber}>{totalHarvested}</Text>
@@ -80,7 +74,6 @@ export function FlowerGardenScreen() {
           </View>
         </View>
 
-        {/* ── Error state ── */}
         {error && (
           <View style={styles.errorBox}>
             <Text style={styles.errorText}>{error}</Text>
@@ -90,13 +83,12 @@ export function FlowerGardenScreen() {
           </View>
         )}
 
-        {/* ── Empty state ── */}
         {!error && species.length === 0 && (
           <View style={styles.emptyBox}>
-            <Image 
-              source={require('../../../../assets/vuon_hoa.png')} 
-              style={styles.emptyImage} 
-              resizeMode="contain" 
+            <Image
+              source={require('../../../../assets/vuon_hoa.png')}
+              style={styles.emptyImage}
+              resizeMode="contain"
             />
             <Text style={[styles.emptyTitle, { color: colors.text }]}>
               Vườn hoa đang chờ bạn
@@ -107,7 +99,6 @@ export function FlowerGardenScreen() {
           </View>
         )}
 
-        {/* ── Danh sách loài hoa ── */}
         {species.length > 0 && (
           <>
             <Text style={[styles.sectionTitle, { color: colors.text }]}>
@@ -124,7 +115,6 @@ export function FlowerGardenScreen() {
           </>
         )}
 
-        {/* ── Footer ── */}
         <View style={styles.footerQuote}>
           <Text style={[styles.footerText, { color: colors.textMuted }]}>
             "Mỗi bông hoa là một chặng đường bạn đã kiên trì." 🌸

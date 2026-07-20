@@ -6,7 +6,6 @@ import { AppText as Text } from '../common/AppText';
 import { RESOURCES } from '../../constants/resources';
 import { PlantResourceType } from '../../types/plant.type';
 
-// ── Image map cho từng loại vật phẩm ─────────────────────────────────────────
 const RESOURCE_IMAGE: Partial<Record<PlantResourceType, any>> = {
   FERTILIZER: require('../../../assets/phan_bon.png'),
   DEW: require('../../../assets/suong_mai.png'),
@@ -17,7 +16,6 @@ const RESOURCE_EMOJI: Record<string, string> = {
   AIR: '🌬️', LOVE: '💚', DEW: '✨',
 };
 
-// ── Lời cảm ơn từ cây (random theo resource) ─────────────────────────────────
 const WATER_THANKS = [
   "Cảm ơn bạn đã tưới nước cho mình, hôm nay mình thấy dễ chịu hơn nhiều rồi 💧",
   "Một chút nước từ bạn làm mình tỉnh táo hơn hẳn đó 🌱",
@@ -94,7 +92,6 @@ const pickThankYou = (resource: PlantResourceType): { title: string; message: st
   return { title: pool.title, message };
 };
 
-// ── Confetti particle ─────────────────────────────────────────────────────────
 const CONFETTI_COLORS = ['#A8D5BA', '#B5E3C4', '#FFE0A3', '#D4EDDA', '#C3E6CB', '#FFF3CD', '#D1ECF1', '#BEE5EB'];
 
 const ConfettiParticle: React.FC<{ delay: number; color: string; startX: number }> = ({
@@ -146,7 +143,6 @@ const confettiStyles = StyleSheet.create({
   },
 });
 
-// ── Floating emoji particle (từ cây) ─────────────────────────────────────────
 const FloatParticle: React.FC<{ emoji: string; startX: number; delay: number }> = ({
   emoji, startX, delay,
 }) => {
@@ -181,7 +177,6 @@ const floatStyles = StyleSheet.create({
   emoji: { fontSize: 24 },
 });
 
-// ── Reward Modal ──────────────────────────────────────────────────────────────
 interface RewardModalProps {
   visible: boolean;
   resourceType: PlantResourceType;
@@ -209,7 +204,7 @@ export const RewardModal: React.FC<RewardModalProps> = ({
 
   useEffect(() => {
     if (visible) {
-      // Reset tất cả
+
       cardScale.setValue(0);
       cardOpacity.setValue(0);
       charBounce.setValue(30);
@@ -219,11 +214,10 @@ export const RewardModal: React.FC<RewardModalProps> = ({
       textFade.setValue(0);
       textSlide.setValue(20);
 
-      // Card pop in
       Animated.parallel([
         Animated.spring(cardScale, { toValue: 1, friction: 5, tension: 100, useNativeDriver: true }),
         Animated.timing(cardOpacity, { toValue: 1, duration: 200, useNativeDriver: true }),
-        // Trì hoãn hiện text 250ms để đợi mascot load xong
+
         Animated.sequence([
           Animated.delay(250),
           Animated.parallel([
@@ -232,7 +226,7 @@ export const RewardModal: React.FC<RewardModalProps> = ({
           ])
         ])
       ]).start(() => {
-        // Nhân vật nhảy vào
+
         Animated.parallel([
           Animated.spring(charScale, { toValue: 1, friction: 4, tension: 120, useNativeDriver: true }),
           Animated.spring(charBounce, { toValue: 0, friction: 5, tension: 80, useNativeDriver: true }),
@@ -245,7 +239,6 @@ export const RewardModal: React.FC<RewardModalProps> = ({
           ).start();
         });
 
-        // Vật phẩm bounce
         Animated.loop(
           Animated.sequence([
             Animated.timing(itemBounce, { toValue: -8, duration: 600, useNativeDriver: true }),
@@ -254,7 +247,6 @@ export const RewardModal: React.FC<RewardModalProps> = ({
           { iterations: 8 },
         ).start();
 
-        // Glow pulse
         Animated.loop(
           Animated.sequence([
             Animated.timing(glowAnim, { toValue: 1, duration: 800, useNativeDriver: true }),
@@ -269,7 +261,6 @@ export const RewardModal: React.FC<RewardModalProps> = ({
   const glowScale = glowAnim.interpolate({ inputRange: [0, 1], outputRange: [1, 1.25] });
   const glowOpacity = glowAnim.interpolate({ inputRange: [0, 1], outputRange: [0.15, 0.6] });
 
-  // Số lượng particles theo resource
   const floatEmojis = Array.from({ length: 6 }, (_, i) => ({
     emoji,
     startX: (i - 2.5) * 22,
@@ -290,21 +281,19 @@ export const RewardModal: React.FC<RewardModalProps> = ({
             <Animated.View
               style={[styles.card, { transform: [{ scale: cardScale }], opacity: cardOpacity }]}
             >
-              {/* Confetti */}
+
               <View style={styles.confettiContainer} pointerEvents="none">
                 {confettiItems.map((c, i) => (
                   <ConfettiParticle key={i} delay={c.delay} color={c.color} startX={c.startX} />
                 ))}
               </View>
 
-              {/* Floating emojis từ vật phẩm */}
               <View style={styles.floatContainer} pointerEvents="none">
                 {floatEmojis.map((f, i) => (
                   <FloatParticle key={i} emoji={f.emoji} startX={f.startX} delay={f.delay} />
                 ))}
               </View>
 
-              {/* Nhân vật happy */}
               <Animated.Image
                 source={require('../../../assets/happy.png')}
                 style={[
@@ -315,7 +304,6 @@ export const RewardModal: React.FC<RewardModalProps> = ({
                 resizeMode="cover"
               />
 
-              {/* Lời cảm ơn từ cây — bubble nhỏ */}
               <Animated.View
                 style={[
                   styles.thankBubble,
@@ -326,7 +314,6 @@ export const RewardModal: React.FC<RewardModalProps> = ({
                 <Text style={styles.thankMsg}>{thankYou.message}</Text>
               </Animated.View>
 
-              {/* Vật phẩm + glow */}
               <View style={styles.itemWrapper}>
                 <Animated.View
                   style={[
@@ -357,14 +344,12 @@ export const RewardModal: React.FC<RewardModalProps> = ({
                 </Animated.View>
               </View>
 
-              {/* Số lượng phần thưởng */}
               <View style={[styles.amountPill, { backgroundColor: resource.color + '18', borderColor: resource.color + '60' }]}>
                 <RNText style={[styles.amountText, { color: resource.color }]}>
                   +{resourceAmount} {resource.label}
                 </RNText>
               </View>
 
-              {/* Nút đóng */}
               <Text style={styles.tapClose}>Nhấn bất kỳ đâu để tiếp tục</Text>
             </Animated.View>
           </TouchableWithoutFeedback>
@@ -374,7 +359,6 @@ export const RewardModal: React.FC<RewardModalProps> = ({
   );
 };
 
-// ── Styles ────────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
@@ -411,7 +395,6 @@ const styles = StyleSheet.create({
     width: '100%',
   },
 
-  // Nhân vật
   character: {
     width: 90,
     height: 90,
@@ -419,7 +402,6 @@ const styles = StyleSheet.create({
     borderWidth: 3,
   },
 
-  // Lời cảm ơn từ cây
   thankBubble: {
     backgroundColor: '#F0FAF4',
     borderRadius: 16,
@@ -443,7 +425,6 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
 
-  // Vật phẩm
   itemWrapper: {
     width: 110,
     height: 110,
@@ -469,7 +450,6 @@ const styles = StyleSheet.create({
   itemImage: { width: 84, height: 84, borderRadius: 42 },
   itemEmoji: { fontSize: 44 },
 
-  // Số lượng
   amountPill: {
     paddingHorizontal: 24,
     paddingVertical: 8,

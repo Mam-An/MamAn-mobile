@@ -56,14 +56,13 @@ export default function Register() {
 
   return (
     <Screen scroll padded backgroundColor={COLORS.background}>
-      {/* ── Header ── */}
+
       <View style={styles.header}>
         <Image source={require('../assets/image1.png')} style={{ width: 80, height: 80, borderRadius: 40, marginBottom: 12 }} />
         <Text style={styles.appName}>Garden Mobile</Text>
         <Text style={styles.subtitle}>Bắt đầu hành trình{'\n'}của bạn hôm nay.</Text>
       </View>
 
-      {/* ── Form ── */}
       <View style={styles.form}>
         <AppInput
           label="Tên của bạn"
@@ -118,7 +117,6 @@ export default function Register() {
         />
       </View>
 
-      {/* ── Footer ── */}
       <View style={styles.footer}>
         <Text style={styles.footerText}>Đã có tài khoản? </Text>
         <TouchableOpacity onPress={() => router.push('/login')}>

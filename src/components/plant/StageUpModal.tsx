@@ -8,7 +8,6 @@ import { PLANT_STAGES } from '../../constants/plantStages';
 import { COLORS } from '../../constants/colors';
 import { useTimeTheme } from '../../contexts/TimeThemeContext';
 
-// ── Confetti particle ─────────────────────────────────────────────────────────
 const CONFETTI_COLORS = ['#A8D5BA', '#B5E3C4', '#FFE0A3', '#D4EDDA', '#C3E6CB', '#FFF3CD', '#D1ECF1', '#BEE5EB'];
 
 const ConfettiParticle: React.FC<{ delay: number; color: string; startX: number }> = ({
@@ -69,7 +68,6 @@ const EMOJI_MAP: Record<PlantStatus, string> = {
   RESTING: '🍂',
 };
 
-// ── Floating emoji particle ─────────────────────────────────────────
 const FloatParticle: React.FC<{ emoji: string; startX: number; delay: number }> = ({
   emoji, startX, delay,
 }) => {
@@ -136,7 +134,7 @@ export const StageUpModal: React.FC<StageUpModalProps> = ({
       Animated.parallel([
         Animated.spring(cardScale, { toValue: 1, friction: 5, tension: 100, useNativeDriver: true }),
         Animated.timing(cardOpacity, { toValue: 1, duration: 200, useNativeDriver: true }),
-        // Trì hoãn hiện text 250ms để đợi mascot load xong
+
         Animated.sequence([
           Animated.delay(250),
           Animated.parallel([
@@ -192,11 +190,11 @@ export const StageUpModal: React.FC<StageUpModalProps> = ({
           <TouchableWithoutFeedback>
             <Animated.View
               style={[
-                styles.card, 
-                { 
+                styles.card,
+                {
                   backgroundColor: colors.surface,
-                  transform: [{ scale: cardScale }], 
-                  opacity: cardOpacity 
+                  transform: [{ scale: cardScale }],
+                  opacity: cardOpacity
                 }
               ]}
             >
@@ -218,7 +216,7 @@ export const StageUpModal: React.FC<StageUpModalProps> = ({
                   source={require('../../../assets/happy.png')}
                   style={[
                     styles.character,
-                    { 
+                    {
                       transform: [{ translateY: charBounce }, { scale: charScale }],
                       borderColor: colors.surface,
                       backgroundColor: colors.surface
@@ -238,7 +236,7 @@ export const StageUpModal: React.FC<StageUpModalProps> = ({
                 <Text style={[styles.message, { color: colors.textMuted }]}>
                   <Text style={[styles.highlight, { color: colors.primary }]}>{plantName}</Text> của bạn vừa lớn thêm một chút rồi nè!
                 </Text>
-                
+
                 <View style={[styles.stageBox, { backgroundColor: colors.surfaceSoft, borderColor: colors.border }]}>
                   <RNText style={styles.stageEmoji}>{stageEmoji}</RNText>
                   <Text style={[styles.stageName, { color: colors.text }]}>Giai đoạn: {stageLabel}</Text>

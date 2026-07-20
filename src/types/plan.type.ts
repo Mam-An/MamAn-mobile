@@ -41,7 +41,7 @@ export interface UserEntitlements {
   planName: string;
   subscriptionEndsAt: string | null;
   hasRealPlantOrder: boolean;
-  
+
   canUseAiJournalReply: boolean;
   canViewMoodAnalytics: boolean;
   canUseMoodTaskSuggest: boolean;

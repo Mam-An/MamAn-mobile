@@ -55,15 +55,15 @@ export default function OrderSuccessScreen() {
         </Text>
       </View>
 
-      <TouchableOpacity 
-        style={styles.buttonOutline} 
+      <TouchableOpacity
+        style={styles.buttonOutline}
         onPress={() => router.replace('/my-orders')}
       >
         <Text style={styles.buttonOutlineText}>Xem đơn hàng của tôi</Text>
       </TouchableOpacity>
 
-      <TouchableOpacity 
-        style={styles.button} 
+      <TouchableOpacity
+        style={styles.button}
         onPress={() => router.replace('/')}
       >
         <Text style={styles.buttonText}>Về khu vườn</Text>

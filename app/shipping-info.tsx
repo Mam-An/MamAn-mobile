@@ -9,7 +9,7 @@ import { GiftRecipientType } from '../src/types/plan.type';
 export default function ShippingInfoScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  
+
   const { data: entitlements, isLoading: isLoadingEntitlements } = useMyEntitlements();
   const updateShippingMutation = useUpdateShippingInfo();
 
@@ -31,7 +31,7 @@ export default function ShippingInfoScreen() {
 
   const handleUpdate = () => {
     if (!entitlements?.currentRealOrderId) return;
-    
+
     if (recipientType !== 'SELF' && (!recipientName || !recipientPhone || !recipientAddress)) {
       Alert.alert('Lỗi', 'Vui lòng nhập đầy đủ thông tin người nhận.');
       return;
@@ -82,7 +82,7 @@ export default function ShippingInfoScreen() {
   return (
     <ScrollView style={styles.container} contentContainerStyle={[styles.content, { paddingBottom: Math.max(insets.bottom + 20, 40) }]}>
       <Text style={styles.title}>Thông tin nhận cây</Text>
-      
+
       <View style={styles.card}>
         <Text style={styles.sectionTitle}>Bạn muốn gửi hoa cho ai?</Text>
         <View style={styles.radioGroup}>
@@ -91,7 +91,7 @@ export default function ShippingInfoScreen() {
             { id: 'FRIEND', label: 'Bạn bè/Người thân' },
             { id: 'DONATION', label: 'Tặng người cần động viên' }
           ].map((option) => (
-            <TouchableOpacity 
+            <TouchableOpacity
               key={option.id}
               style={[styles.radioItem, recipientType === option.id && styles.radioItemActive]}
               onPress={() => setRecipientType(option.id as GiftRecipientType)}
@@ -117,16 +117,16 @@ export default function ShippingInfoScreen() {
         )}
       </View>
 
-      <TouchableOpacity 
-        style={[styles.button, isLoading && styles.buttonDisabled]} 
+      <TouchableOpacity
+        style={[styles.button, isLoading && styles.buttonDisabled]}
         onPress={handleUpdate}
         disabled={isLoading}
       >
         {isLoading ? <ActivityIndicator color="#FFF" /> : <Text style={styles.buttonText}>Lưu thay đổi</Text>}
       </TouchableOpacity>
-      
-      <TouchableOpacity 
-        style={styles.cancelButton} 
+
+      <TouchableOpacity
+        style={styles.cancelButton}
         onPress={() => router.back()}
         disabled={isLoading}
       >

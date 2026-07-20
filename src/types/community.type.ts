@@ -1,5 +1,3 @@
-// ── Community types ────────────────────────────────────────────────────────────
-
 export type CommunityPostVisibility = 'PUBLIC' | 'ANONYMOUS';
 export type CommunityPostStatus = 'VISIBLE' | 'REPORTED' | 'HIDDEN' | 'REJECTED';
 export type CommunityReactionType = 'LOVE' | 'LIGHT' | 'SPROUT' | 'HUG' | 'THANKS';

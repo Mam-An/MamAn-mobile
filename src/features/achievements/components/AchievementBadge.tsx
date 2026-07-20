@@ -15,7 +15,7 @@ export const AchievementBadge: React.FC<Props> = ({ emoji, unlocked, size = 52 }
 
   useEffect(() => {
     if (!unlocked) return;
-    // Gentle pulse when unlocked
+
     const loop = Animated.loop(
       Animated.sequence([
         Animated.parallel([
@@ -36,7 +36,7 @@ export const AchievementBadge: React.FC<Props> = ({ emoji, unlocked, size = 52 }
 
   return (
     <View style={{ width: circleSize + 8, height: circleSize + 8, alignItems: 'center', justifyContent: 'center' }}>
-      {/* Glow halo */}
+
       {unlocked && (
         <Animated.View
           style={[

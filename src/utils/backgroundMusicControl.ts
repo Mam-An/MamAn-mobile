@@ -1,17 +1,13 @@
-/**
- * Module-level event bus để pause/resume nhạc nền từ bất kỳ đâu
- * mà không cần context phức tạp.
- */
 type Listener = () => void;
 const pauseListeners: Listener[] = [];
 const resumeListeners: Listener[] = [];
 
 export const backgroundMusicControl = {
-  /** Yêu cầu dừng nhạc nền (gọi khi calm music bắt đầu) */
+
   pause() {
     pauseListeners.forEach(l => l());
   },
-  /** Yêu cầu khôi phục nhạc nền (gọi khi calm music kết thúc) */
+
   resume() {
     resumeListeners.forEach(l => l());
   },

@@ -23,16 +23,14 @@ const MASCOT_IMAGES = {
   boring: require('../assets/boring.png'),
 };
 
-// ── Preview Player (component pattern: mount/unmount để tạo fresh player) ─────
 function PreviewPlayer({ uri, onStop }: { uri: string; onStop: () => void }) {
   const player = useAudioPlayer({ uri }, 200);
 
   useEffect(() => {
-    // Cấu hình audio mode đúng tham số
+
     setAudioModeAsync({ playsInSilentMode: true, staysActiveInBackground: false })
       .catch(() => {});
 
-    // Delay nhỏ để source load trước khi play
     const t = setTimeout(() => {
       try {
         player.volume = 0.85;
@@ -42,7 +40,6 @@ function PreviewPlayer({ uri, onStop }: { uri: string; onStop: () => void }) {
       }
     }, 250);
 
-    // Auto-stop sau 60 giây
     const stop = setTimeout(() => {
       try { player.pause(); } catch {}
       onStop();
@@ -54,12 +51,11 @@ function PreviewPlayer({ uri, onStop }: { uri: string; onStop: () => void }) {
       try { player.pause(); } catch {}
       try { player.remove(); } catch {}
     };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
 
-  return null; // Không render UI, chỉ xử lý audio
+  return null;
 }
 
-// ── Constants ─────────────────────────────────────────────────────────────────
 type FilterType = 'ALL' | 'INSTRUMENTAL' | 'LYRICS';
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -67,7 +63,6 @@ const CATEGORY_LABELS: Record<string, string> = {
   piano: '🎹 Piano', lofi: '🎧 Lo-fi', general: '🎵 Tổng hợp',
 };
 
-// ── Screen ────────────────────────────────────────────────────────────────────
 export default function MusicSelectScreen() {
   const { colors } = useTimeTheme();
   const insets = useSafeAreaInsets();
@@ -82,13 +77,11 @@ export default function MusicSelectScreen() {
   const [countdown, setCountdown] = useState(60);
   const countdownRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  // Điểm tích lũy
   const [availablePoints, setAvailablePoints] = useState(0);
   const [unlockedCount, setUnlockedCount] = useState(0);
   const [maxRedeemSongs, setMaxRedeemSongs] = useState(0);
   const [isUnlocking, setIsUnlocking] = useState<string | null>(null);
 
-  // Modal State
   const [modalConfig, setModalConfig] = useState<{
     visible: boolean;
     type: 'error' | 'confirm' | 'success';
@@ -105,17 +98,15 @@ export default function MusicSelectScreen() {
     message: '',
   });
 
-  // Waveform animation
   const bars = useRef([...Array(5)].map(() => new Animated.Value(0.3))).current;
   const waveAnim = useRef<Animated.CompositeAnimation | null>(null);
 
-  // Load tracks
   useEffect(() => {
     fetchCalmMusicTracks()
       .then(setTracks)
       .catch(console.error)
       .finally(() => setIsLoading(false));
-    // Tải điểm của user
+
     fetchMyPoints()
       .then((p) => {
         setAvailablePoints(p.availablePoints);
@@ -125,7 +116,6 @@ export default function MusicSelectScreen() {
       .catch(() => {});
   }, []);
 
-  // Waveform helpers
   const startWave = useCallback(() => {
     waveAnim.current?.stop();
     waveAnim.current = Animated.loop(
@@ -144,7 +134,6 @@ export default function MusicSelectScreen() {
     bars.forEach(b => b.setValue(0.3));
   }, [bars]);
 
-  // Stop preview countdown
   const stopPreviewCountdown = useCallback(() => {
     if (countdownRef.current) { clearInterval(countdownRef.current); countdownRef.current = null; }
     stopWave();
@@ -156,20 +145,18 @@ export default function MusicSelectScreen() {
     setCountdown(60);
   }, [stopPreviewCountdown]);
 
-  // Tap icon để preview / dừng preview
   const handleTogglePreview = useCallback((track: CalmMusicTrack) => {
     if (previewingId === track.id) {
-      // Đang nghe thử → dừng
+
       handlePreviewStop();
       return;
     }
-    // Bắt đầu nghe thử mới
+
     stopPreviewCountdown();
     setPreviewingId(track.id);
     setCountdown(60);
     startWave();
 
-    // Bắt đầu đếm ngược
     countdownRef.current = setInterval(() => {
       setCountdown(prev => {
         if (prev <= 1) {
@@ -181,13 +168,11 @@ export default function MusicSelectScreen() {
     }, 1000);
   }, [previewingId, startWave, stopPreviewCountdown, handlePreviewStop]);
 
-  // Tap text/row để chọn track
   const handleSelectTrack = useCallback((track: CalmMusicTrack) => {
-    if (!track.isUnlocked) return; // Chưa unlock → không chọn được
+    if (!track.isUnlocked) return;
     setSelectedTrack(prev => prev?.id === track.id ? null : track);
   }, []);
 
-  // Mở khóa bài hát bằng điểm
   const handleUnlock = useCallback((track: CalmMusicTrack) => {
     if (availablePoints < track.pointCost) {
       setModalConfig({
@@ -233,7 +218,7 @@ export default function MusicSelectScreen() {
           const msg = e?.response?.data?.message ?? e.message ?? '';
           let friendlyMsg = 'Mầm An gặp sự cố nhỏ, bạn thử lại sau nhé!';
           let mascotType: 'thinking' | 'boring' = 'thinking';
-          
+
           if (msg.includes('đủ điểm') || msg.includes('cần')) {
             friendlyMsg = `Bạn cần thêm điểm để mở khóa bài này.\n\nHãy chăm cây thêm để tích lũy điểm nhé! 🪴`;
           } else if (msg.includes('tối đa') || msg.includes('giới hạn')) {
@@ -244,7 +229,7 @@ export default function MusicSelectScreen() {
           } else if (msg.includes('404') || msg.includes('tìm thấy')) {
             friendlyMsg = `Mầm An không tìm thấy bài hát này, thử tải lại danh sách nhé! 🔄`;
           }
-          
+
           setModalConfig({
             visible: true,
             type: 'error',
@@ -261,15 +246,13 @@ export default function MusicSelectScreen() {
     });
   }, [availablePoints]);
 
-  // Xác nhận bắt đầu phiên
   const handleConfirm = () => {
     stopPreviewCountdown();
     setPreviewingId(null);
 
     calmSessionStore.setTrack(selectedTrack);
     calmSessionStore.confirm();
-    // zen-setup dùng router.replace nên stack chỉ còn calm-space → music-select
-    // → back 1 lần là về calm-space
+
     router.back();
   };
 
@@ -279,7 +262,6 @@ export default function MusicSelectScreen() {
     return tracks;
   }, [tracks, filter]);
 
-  // Dọn dẹp khi rời màn hình
   useFocusEffect(useCallback(() => {
     return () => {
       stopPreviewCountdown();
@@ -287,7 +269,6 @@ export default function MusicSelectScreen() {
     };
   }, [stopPreviewCountdown]));
 
-  // ── Render ───────────────────────────────────────────────────────────────
   return (
     <ThemedScreen>
       <StatusBar barStyle="dark-content" />
@@ -391,7 +372,7 @@ export default function MusicSelectScreen() {
               return (
                 <View key={track.id}>
                   <View style={[
-                    styles.trackRow, 
+                    styles.trackRow,
                     { borderColor: 'transparent' },
                     isSelected && { backgroundColor: colors.primarySoft, borderColor: colors.primary }
                   ]}>
@@ -449,7 +430,7 @@ export default function MusicSelectScreen() {
                         <Text style={styles.checkText}>✓</Text>
                       </View>
                     ) : !track.isUnlocked ? (
-                      // Bài chưa unlock — hiện nút "Mở khóa X đ"
+
                       <TouchableOpacity
                         style={[styles.unlockBtn, { borderColor: colors.primary }]}
                         onPress={() => handleUnlock(track)}
@@ -555,7 +536,6 @@ export default function MusicSelectScreen() {
   );
 }
 
-// ── Styles ────────────────────────────────────────────────────────────────────
 const styles = StyleSheet.create({
   header: {
     flexDirection: 'row', alignItems: 'center',
@@ -613,7 +593,6 @@ const styles = StyleSheet.create({
   iconBoxPreviewing: { backgroundColor: COLORS.green.main },
   emoji: { fontSize: 24 },
 
-  // Waveform bars
   waveform: { flexDirection: 'row', alignItems: 'center', gap: 3, height: 24 },
   waveBar: { width: 3.5, height: 18, backgroundColor: '#fff', borderRadius: 2 },
 
@@ -642,7 +621,6 @@ const styles = StyleSheet.create({
   },
   selectBtnText: { fontSize: 12, color: COLORS.green.dark, fontWeight: '600' },
 
-  // Preview bar
   previewBar: {
     marginHorizontal: 2, marginBottom: 8,
     height: 30, borderRadius: 10,
@@ -661,7 +639,6 @@ const styles = StyleSheet.create({
 
   emptyText: { textAlign: 'center', padding: 40, fontSize: 14, color: COLORS.text.muted, lineHeight: 24 },
 
-  // Footer
   footer: {
     paddingHorizontal: 16,
     paddingTop: 12,
@@ -682,7 +659,6 @@ const styles = StyleSheet.create({
   confirmBtnGray: { backgroundColor: '#9DB0A0', shadowOpacity: 0 },
   confirmBtnText: { color: '#fff', fontWeight: '700', fontSize: 16 },
 
-  // Points & Unlock
   pointsBadge: {
     borderRadius: 20, paddingHorizontal: 10, paddingVertical: 4,
     alignItems: 'center', justifyContent: 'center',
@@ -701,7 +677,6 @@ const styles = StyleSheet.create({
   },
   unlockBtnText: { fontSize: 11, fontWeight: '700' },
 
-  // Modal
   modalBackdrop: {
     flex: 1, backgroundColor: 'rgba(0,0,0,0.6)',
     justifyContent: 'center', alignItems: 'center',

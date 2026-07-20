@@ -21,7 +21,6 @@ import { useRouter } from 'expo-router';
 
 const NEGATIVE_MOODS: MoodType[] = ['SAD', 'ANXIOUS', 'TIRED'];
 
-// ── Journal history item (nhận colors qua prop) ───────────────────────────────
 const JournalItem: React.FC<{
   item: MoodJournal;
   colors: ReturnType<typeof useTimeTheme>['colors'];
@@ -35,11 +34,11 @@ const JournalItem: React.FC<{
     ]}>
       <View style={hStyles.row}>
         {option ? (
-          <Image 
-            source={option.icon} 
-            style={hStyles.icon} 
-            resizeMode="contain" 
-            onLoad={() => setImgLoaded(true)} 
+          <Image
+            source={option.icon}
+            style={hStyles.icon}
+            resizeMode="contain"
+            onLoad={() => setImgLoaded(true)}
           />
         ) : null}
         <View style={[hStyles.info, { opacity: (option && !imgLoaded) ? 0 : 1 }]}>
@@ -82,7 +81,6 @@ const hStyles = StyleSheet.create({
   aiText: { fontSize: 13, lineHeight: 20 },
 });
 
-// ── Main ──────────────────────────────────────────────────────────────────────
 export default function Journal() {
   const { journals, isLoading, isCreating, createJournal } = useJournal();
   const { data: entitlements } = useMyEntitlements();
@@ -115,8 +113,7 @@ export default function Journal() {
       return;
     }
     try {
-      // Backend handles AI reply based on entitlement implicitly, but we could pass useAi flag if needed.
-      // For MVP, backend checks if user has entitlement, if yes, it generates.
+
       await createJournal({ mood: selectedMood, note });
       setSelectedMood(undefined);
       setNote('');
@@ -139,7 +136,7 @@ export default function Journal() {
         keyboardDismissMode="on-drag"
         ListHeaderComponent={
           <View style={styles.headerArea}>
-            {/* Header */}
+
             <View style={styles.header}>
               <Text style={[styles.title, { color: colors.text }]}>Nhật ký cảm xúc 📖</Text>
               <Text style={[styles.subtitle, { color: colors.textMuted }]}>
@@ -147,7 +144,6 @@ export default function Journal() {
               </Text>
             </View>
 
-            {/* Form card */}
             <View style={[
               styles.formCard,
               { backgroundColor: colors.surface, borderColor: colors.border },
@@ -158,7 +154,6 @@ export default function Journal() {
 
               <MoodSelector selectedMood={selectedMood} onSelect={setSelectedMood} />
 
-              {/* Mood description */}
               {currentOption && (
                 <View style={[styles.moodDescBox, { backgroundColor: colors.surfaceSoft }]}>
                   <Text style={[styles.moodDesc, { color: colors.text }]}>
@@ -170,7 +165,6 @@ export default function Journal() {
                 </View>
               )}
 
-              {/* Negative mood reminder */}
               {isNegativeMood && (
                 <View style={[styles.gentleBox, {
                   backgroundColor: colors.primarySoft,
@@ -183,7 +177,6 @@ export default function Journal() {
                 </View>
               )}
 
-              {/* Note input */}
               <Text style={[styles.formLabel, { color: colors.text }]}>Ghi chú (tùy chọn)</Text>
               <TextInput
                 style={[styles.noteInput, {
@@ -239,8 +232,8 @@ export default function Journal() {
         ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
       />
 
-      <PremiumUpgradeModal 
-        visible={showUpgradeModal} 
+      <PremiumUpgradeModal
+        visible={showUpgradeModal}
         onClose={() => setShowUpgradeModal(false)}
         context="upgrade_plus"
         title="Tính năng này thuộc Mầm Ảo Plus"

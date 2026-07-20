@@ -17,13 +17,9 @@ interface ScreenProps {
   scroll?: boolean;
   padded?: boolean;
   backgroundColor?: string;
-  /**
-   * Which edges to apply safe-area insets.
-   * Inside tab screens, pass edges={['top']} so the tab bar handles bottom.
-   * Default = ['top'] — bottom is handled by tab bar or explicit paddingBottom.
-   */
+
   edges?: ('top' | 'bottom' | 'left' | 'right')[];
-  /** Extra bottom padding inside scroll/flat content (e.g. for last item) */
+
   extraBottomPad?: number;
 }
 
@@ -32,16 +28,15 @@ export const Screen: React.FC<ScreenProps> = ({
   style,
   scroll = false,
   padded = true,
-  backgroundColor,          // undefined = use theme color
-  edges = ['top'],          // ← only top by default; tab bar handles bottom
+  backgroundColor,
+  edges = ['top'],
   extraBottomPad = 16,
 }) => {
   const { colors, isNight } = useTimeTheme();
   const insets = useSafeAreaInsets();
 
-  // Nếu không truyền prop → dùng màu theo theme
   const bg = backgroundColor ?? colors.background;
-  // StatusBar style: sáng text khi nền tối (ban đêm)
+
   const barStyle = isNight ? 'light-content' : 'dark-content';
 
   const inner = (
