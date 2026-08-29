@@ -11,7 +11,8 @@
     "yes": "Yes",
     "no": "No",
     "retry": "Retry",
-    "you": "You"
+    "you": "You",
+    "skip": "Skip"
   },
   "auth": {
     "appName": "Mầm An",
@@ -311,6 +312,25 @@
       "msgRelax": "This small moment of silence is also precious. Your plant received a peaceful dewdrop.",
       "msgStudy": "You focused with your plant for a bit. Your plant received light from your effort."
     }
+  },
+  "zenSetup": {
+    "title": "Choose Zen Plant",
+    "selectBelow": "Select a plant below",
+    "subtitle": "The plant's breath will accompany you",
+    "loading": "Loading plant list...",
+    "next": "Next — Choose music 🎵"
+  },
+  "zenPlants": {
+    "Cây Dương Xỉ": "Fern",
+    "Cây Phong": "Maple",
+    "Cây Thông": "Pine",
+    "Cây hoa Anh Đào": "Cherry Blossom",
+    "Hoa Hồng": "Rose",
+    "Hoa ssen": "Lotus",
+    "Hoa sen": "Lotus",
+    "Hoa Sen": "Lotus",
+    "Lavender": "Lavender",
+    "Ảnh cây xanh": "Green Tree"
   },
   "selectFlower": {
     "title": "Choose a flower",

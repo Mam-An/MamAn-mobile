@@ -11,7 +11,8 @@
     "yes": "Có",
     "no": "Không",
     "retry": "Thử lại",
-    "you": "Bạn"
+    "you": "Bạn",
+    "skip": "Bỏ qua"
   },
   "auth": {
     "appName": "Mầm An",
@@ -311,6 +312,25 @@
       "msgRelax": "Khoảng lặng nhỏ này cũng rất đáng quý. Cây nhận được một giọt sương bình yên.",
       "msgStudy": "Bạn đã tập trung cùng cây thêm một chút. Cây nhận được ánh sáng từ sự cố gắng của bạn."
     }
+  },
+  "zenSetup": {
+    "title": "Chọn cây thư giãn",
+    "selectBelow": "Chọn cây bên dưới",
+    "subtitle": "Nhịp thở của cây sẽ đồng hành cùng bạn",
+    "loading": "Đang tải danh sách cây...",
+    "next": "Tiếp theo — Chọn nhạc 🎵"
+  },
+  "zenPlants": {
+    "Cây Dương Xỉ": "Cây Dương Xỉ",
+    "Cây Phong": "Cây Phong",
+    "Cây Thông": "Cây Thông",
+    "Cây hoa Anh Đào": "Cây hoa Anh Đào",
+    "Hoa Hồng": "Hoa Hồng",
+    "Hoa ssen": "Hoa Sen",
+    "Hoa sen": "Hoa Sen",
+    "Hoa Sen": "Hoa Sen",
+    "Lavender": "Lavender",
+    "Ảnh cây xanh": "Ảnh cây xanh"
   },
   "selectFlower": {
     "title": "Chọn loài hoa",

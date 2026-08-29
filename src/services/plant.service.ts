@@ -78,6 +78,14 @@ export const plantService = {
     return mapPlant(activePlant);
   },
 
+  getMyRealPlants: async (): Promise<VirtualPlant[]> => {
+    const res = await axiosClient.get<{ data: any[] }>('/virtual-plants/my');
+    const plants = res.data.data;
+    if (!plants) return [];
+    return plants.filter(p => p.realPlant).map(mapPlant);
+  },
+
+
   getPlantUpdates: async (virtualPlantId: string): Promise<PlantUpdate[]> => {
     const res = await axiosClient.get<{ data: PlantUpdate[] }>(
       `/virtual-plants/${virtualPlantId}/timeline`,

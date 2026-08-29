@@ -94,6 +94,15 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="companion"
+        options={{
+          title: '🤝 Bạn Cây',
+          tabBarIcon: ({ focused }) => (
+            <TabIconEmoji emoji="🤝" focused={focused} />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="journal"
         options={{
           title: t('tabs.journal'),

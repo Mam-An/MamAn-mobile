@@ -11,11 +11,13 @@ import { ThemedScreen } from '../src/components/theme/ThemedScreen';
 import { useTimeTheme } from '../src/contexts/TimeThemeContext';
 import { useZenPlant } from '../src/hooks/useZenPlant';
 import { calmSessionStore } from '../src/store/calmSessionStore';
+import { useTranslation } from 'react-i18next';
 
 const { width: SCREEN_W } = Dimensions.get('window');
 const PREVIEW_SIZE = SCREEN_W * 0.55;
 
 export default function ZenSetupScreen() {
+  const { t } = useTranslation();
   const { colors } = useTimeTheme();
   const insets = useSafeAreaInsets();
   const { flowerTypes, selectedFlowerType, selectZenPlant } = useZenPlant();
@@ -75,9 +77,9 @@ export default function ZenSetupScreen() {
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
           <ChevronLeft size={24} color={colors.primary} />
         </TouchableOpacity>
-        <Text style={[styles.title, { color: colors.text }]}>Chọn cây thư giãn 🌿</Text>
+        <Text style={[styles.title, { color: colors.text }]}>{t('zenSetup.title')} 🌿</Text>
         <TouchableOpacity onPress={handleSkip} style={styles.skipBtn}>
-          <Text style={[styles.skipText, { color: colors.textMuted }]}>Bỏ qua</Text>
+          <Text style={[styles.skipText, { color: colors.textMuted }]}>{t('common.skip')}</Text>
         </TouchableOpacity>
       </View>
 
@@ -135,10 +137,10 @@ export default function ZenSetupScreen() {
         </Animated.View>
 
         <Text style={[styles.previewName, { color: colors.text }]}>
-          {previewPlant?.name ?? 'Chọn cây bên dưới'}
+          {previewPlant?.name ? t(`zenPlants.${previewPlant.name}`, previewPlant.name) : t('zenSetup.selectBelow')}
         </Text>
         <Text style={[styles.previewHint, { color: colors.textMuted }]}>
-          Nhịp thở của cây sẽ đồng hành cùng bạn
+          {t('zenSetup.subtitle')}
         </Text>
       </View>
 
@@ -151,7 +153,7 @@ export default function ZenSetupScreen() {
           <View style={styles.emptyWrap}>
             <ActivityIndicator color={colors.primary} />
             <Text style={[styles.emptyText, { color: colors.textMuted }]}>
-              Đang tải danh sách cây...
+              {t('zenSetup.loading')}
             </Text>
           </View>
         ) : (
@@ -177,7 +179,7 @@ export default function ZenSetupScreen() {
                     <Text style={styles.chipEmoji}>🌸</Text>
                   )}
                   <Text style={[styles.chipName, { color: isSelected ? '#fff' : colors.text }]}>
-                    {f.name}
+                    {t(`zenPlants.${f.name}`, f.name)}
                   </Text>
                   {isSelected && <Text style={styles.chipTick}>✓</Text>}
                 </TouchableOpacity>
@@ -195,7 +197,7 @@ export default function ZenSetupScreen() {
           activeOpacity={0.85}
           disabled={!effectiveId}
         >
-          <Text style={styles.ctaBtnText}>Tiếp theo — Chọn nhạc 🎵</Text>
+          <Text style={styles.ctaBtnText}>{t('zenSetup.next')}</Text>
         </TouchableOpacity>
       </View>
     </ThemedScreen>

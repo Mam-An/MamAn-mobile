@@ -308,3 +308,11 @@ export const usePlantUpdates = () => {
     refetchInterval: 10000,
   });
 };
+
+export const useMyRealPlants = () => {
+  return useQuery({
+    queryKey: ['myRealPlants'],
+    queryFn: plantService.getMyRealPlants,
+    staleTime: 5 * 60 * 1000,
+  });
+};

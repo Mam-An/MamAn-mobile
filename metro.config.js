@@ -13,10 +13,31 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
       type: 'sourceFile',
     };
   }
+
+  // Fix: socket.io-client / engine.io-client try to import Node.js-specific
+  // transports that don't exist in React Native. Redirect them to browser versions.
+  if (moduleName.endsWith('.node.js')) {
+    return context.resolveRequest(
+      context,
+      moduleName.replace('.node.js', '.js'),
+      platform
+    );
+  }
+
   if (originalResolver) {
     return originalResolver(context, moduleName, platform);
   }
   return context.resolveRequest(context, moduleName, platform);
 };
 
+// Resolve engine.io-client to its browser ESM build explicitly
+config.resolver.extraNodeModules = {
+  ...config.resolver.extraNodeModules,
+};
+
+// Ensure Metro looks inside node_modules for ESM files
+config.resolver.unstable_enablePackageExports = true;
+config.resolver.unstable_conditionNames = ['browser', 'require', 'default'];
+
 module.exports = config;
+
